@@ -1,0 +1,177 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Achievements Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="achievements-page" style="padding:24px 20px 100px">
+
+  <div class="anim-fade-in-down" style="margin-bottom:24px">
+    <h2 style="margin-bottom:4px">🏆 Achievements</h2>
+    <p class="text-secondary text-sm">Track your milestones and collect badges</p>
+  </div>
+
+  <!-- Overall Stats Banner -->
+  <div class="card" style="background:linear-gradient(135deg,rgba(245,158,11,0.15),var(--clr-bg-card));border:1px solid rgba(245,158,11,0.3);margin-bottom:20px;padding:24px">
+    <div class="flex items-center gap-5 flex-wrap">
+      <div class="text-center" style="flex:1;min-width:80px">
+        <div id="ach-xp" style="font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--clr-gold-lt)">0</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);font-weight:600">Total XP</div>
+      </div>
+      <div class="text-center" style="flex:1;min-width:80px">
+        <div id="ach-level" style="font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--clr-purple-lt)">1</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);font-weight:600">Level</div>
+      </div>
+      <div class="text-center" style="flex:1;min-width:80px">
+        <div id="ach-badges" style="font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--clr-saffron-lt)">0</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);font-weight:600">Badges</div>
+      </div>
+      <div class="text-center" style="flex:1;min-width:80px">
+        <div id="ach-streak" style="font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--clr-red)">0</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);font-weight:600">🔥 Best Streak</div>
+      </div>
+    </div>
+
+    <!-- Level progress -->
+    <div style="margin-top:20px">
+      <div class="flex justify-between items-center" style="margin-bottom:6px">
+        <span style="font-size:13px;font-weight:600">Level Progress</span>
+        <span id="ach-xp-next" style="font-size:12px;color:var(--clr-text-muted)">0 / 100 XP</span>
+      </div>
+      <div class="progress-bar-wrap progress-bar-gold" style="height:10px">
+        <div class="progress-bar-fill" id="ach-level-bar" style="width:0%;background:linear-gradient(90deg,var(--clr-gold-dk),var(--clr-gold-lt))"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Radar -->
+  <div class="card" style="margin-bottom:20px;padding:20px">
+    <h3 style="margin-bottom:16px">🎯 Skill Profile</h3>
+    <div style="display:flex;justify-content:center">
+      <canvas id="skill-radar" width="260" height="260" aria-label="Skill radar chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="tabs" style="margin-bottom:20px" role="tablist">
+    <button class="tab active" id="filter-all" onclick="filterAch('all')">All</button>
+    <button class="tab" id="filter-unlocked" onclick="filterAch('unlocked')">Unlocked</button>
+    <button class="tab" id="filter-locked" onclick="filterAch('locked')">Locked</button>
+  </div>
+
+  <!-- Achievement Grid -->
+  <div id="achievements-grid" class="grid-3" style="gap:12px"></div>
+
+</section>
+
+<script>
+let _achFilter = 'all';
+
+function init_achievements() {
+  const user = SS.getUser();
+  if (!user) return;
+
+  // Stats
+  UI.animateCounter(document.getElementById('ach-xp'), 0, user.xp || 0, 1000);
+  UI.animateCounter(document.getElementById('ach-level'), 0, user.appLevel || 1, 800);
+  UI.animateCounter(document.getElementById('ach-badges'), 0, user.unlockedAchievements?.length || 0, 900);
+  UI.animateCounter(document.getElementById('ach-streak'), 0, user.longestStreak || 0, 800);
+
+  // Level bar
+  const xpData = SS.getXPForLevel(user.appLevel || 1);
+  const inLevel = (user.xp || 0) - xpData.current;
+  const levelRange = xpData.next - xpData.current;
+  const pct = Math.min(100, Math.round((inLevel / levelRange) * 100));
+  document.getElementById('ach-xp-next').textContent = `${inLevel} / ${levelRange} XP to next level`;
+  setTimeout(() => { document.getElementById('ach-level-bar').style.width = pct + '%'; }, 300);
+
+  // Radar chart
+  renderSkillRadar(user);
+
+  // Achievements grid
+  renderAchievements(_achFilter, user);
+}
+
+function renderSkillRadar(user) {
+  // Calculate skill scores 0-100
+  const lessons = user.completedLessons?.length || 0;
+  const pitchAvg = calcAvg(user.pitchSessions?.map(s => s.accuracy) || []);
+  const talaAvg = calcAvg(user.talaSessions?.map(s => s.accuracy) || []);
+  const modulesComp = (user.currentModule || 0) / 6 * 100;
+  const streakScore = Math.min(100, (user.streak || 0) * 5);
+
+  const skills = [
+    Math.min(100, pitchAvg),              // Pitch
+    Math.min(100, talaAvg),               // Rhythm
+    Math.min(100, lessons * 5),           // Theory
+    Math.min(100, modulesComp),           // Progress
+    Math.min(100, streakScore),           // Dedication
+  ];
+  const labels = ['Pitch','Rhythm','Theory','Progress','Dedication'];
+
+  UI.renderRadarChart(document.getElementById('skill-radar'), skills, labels);
+}
+
+function calcAvg(arr) {
+  if (!arr || arr.length === 0) return 0;
+  return Math.round(arr.reduce((a,b) => a+b, 0) / arr.length);
+}
+
+function filterAch(type) {
+  _achFilter = type;
+  document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+    btn.classList.toggle('active', btn.id === `filter-${type}`);
+    btn.setAttribute('aria-selected', btn.id === `filter-${type}` ? 'true' : 'false');
+  });
+  renderAchievements(type, SS.getUser());
+}
+
+function renderAchievements(filter, user) {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = '';
+
+  const unlocked = new Set(user.unlockedAchievements || []);
+
+  SS.ACHIEVEMENTS.forEach((ach, i) => {
+    const isUnlocked = unlocked.has(ach.id);
+    if (filter === 'unlocked' && !isUnlocked) return;
+    if (filter === 'locked' && isUnlocked) return;
+
+    const card = document.createElement('div');
+    card.className = `achievement-card ${isUnlocked ? 'unlocked' : ''} anim-fade-in-up`;
+    card.style.animationDelay = `${i * 0.04}s`;
+    card.setAttribute('title', ach.desc);
+    card.setAttribute('role', 'article');
+    card.setAttribute('aria-label', `${ach.name}${isUnlocked ? ' (Unlocked)' : ' (Locked)'}`);
+
+    card.innerHTML = `
+      <div style="position:relative;margin-bottom:10px">
+        <div style="font-size:44px;display:block;${isUnlocked ? 'animation:float 3s ease-in-out infinite' : 'filter:grayscale(80%) opacity(0.4)'}">${ach.icon}</div>
+        ${isUnlocked ? '<div style="position:absolute;top:-4px;right:-4px;font-size:16px">✨</div>' : ''}
+      </div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:4px;${!isUnlocked ? 'opacity:0.5' : ''}">${ach.name}</div>
+      <div style="font-size:11px;color:var(--clr-text-muted);margin-bottom:8px;${!isUnlocked ? 'opacity:0.4' : ''}">${ach.desc}</div>
+      ${isUnlocked
+        ? `<div class="badge badge-gold" style="font-size:10px">⭐ +${ach.xp} XP</div>`
+        : `<div style="font-size:11px;color:var(--clr-text-muted);padding:4px 8px;background:var(--clr-bg-elevated);border-radius:99px">🔒 Locked</div>`
+      }
+    `;
+
+    if (isUnlocked) {
+      card.addEventListener('click', () => {
+        UI.modal({
+          title: `${ach.icon} ${ach.name}`,
+          content: `<p style="margin-bottom:12px">${ach.desc}</p>
+                    <div class="badge badge-gold">⭐ Earned ${ach.xp} XP</div>`,
+        });
+      });
+    }
+
+    grid.appendChild(card);
+  });
+
+  if (grid.children.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">🏆</div>
+      <p>No ${filter} achievements yet</p>
+    </div>`;
+  }
+}
+</script>

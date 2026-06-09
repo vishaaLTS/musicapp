@@ -1,0 +1,215 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Profile Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="profile-page" style="padding:24px 20px 100px">
+
+  <!-- Profile Header -->
+  <div class="card anim-fade-in-down" style="background:linear-gradient(135deg,rgba(124,58,237,0.2),var(--clr-bg-card));margin-bottom:20px;padding:28px;text-align:center">
+    <div id="profile-avatar" style="font-size:72px;margin-bottom:12px;animation:float 4s ease-in-out infinite">🎵</div>
+    <h2 id="profile-name" style="margin-bottom:4px">Loading...</h2>
+    <p id="profile-email" class="text-sm text-muted" style="margin-bottom:12px"></p>
+    <div class="flex justify-center gap-2 flex-wrap">
+      <span id="profile-instrument" class="badge badge-saffron"></span>
+      <span id="profile-level-badge" class="badge badge-gold"></span>
+    </div>
+    <div style="margin-top:16px">
+      <button onclick="editProfile()" class="btn btn-outline btn-sm">✏️ Edit Profile</button>
+      <button onclick="changeAvatar()" class="btn btn-outline btn-sm" style="margin-left:8px">🎨 Avatar</button>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid-2" style="gap:12px;margin-bottom:20px">
+    <div class="stat-card anim-fade-in-up" style="animation-delay:0.1s">
+      <div style="font-size:24px;margin-bottom:4px">🔥</div>
+      <div class="stat-value text-saffron" id="prof-streak">0</div>
+      <div class="stat-label">Current Streak</div>
+    </div>
+    <div class="stat-card anim-fade-in-up" style="animation-delay:0.15s">
+      <div style="font-size:24px;margin-bottom:4px">🏆</div>
+      <div class="stat-value text-gold" id="prof-best-streak">0</div>
+      <div class="stat-label">Best Streak</div>
+    </div>
+    <div class="stat-card anim-fade-in-up" style="animation-delay:0.2s">
+      <div style="font-size:24px;margin-bottom:4px">📚</div>
+      <div class="stat-value text-purple" id="prof-lessons">0</div>
+      <div class="stat-label">Lessons Completed</div>
+    </div>
+    <div class="stat-card anim-fade-in-up" style="animation-delay:0.25s">
+      <div style="font-size:24px;margin-bottom:4px">⏱️</div>
+      <div class="stat-value text-teal" id="prof-time">0</div>
+      <div class="stat-label">Minutes Practiced</div>
+    </div>
+  </div>
+
+  <!-- Progress Charts -->
+  <div class="card" style="margin-bottom:16px;padding:20px">
+    <h4 style="margin-bottom:16px">📈 Pitch Accuracy (Last 7 Sessions)</h4>
+    <canvas id="pitch-chart" width="400" height="100" style="width:100%" aria-label="Pitch accuracy history chart"></canvas>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;padding:20px">
+    <h4 style="margin-bottom:16px">🥁 Tala Accuracy (Last 7 Sessions)</h4>
+    <canvas id="tala-chart" width="400" height="100" style="width:100%" aria-label="Tala accuracy history chart"></canvas>
+  </div>
+
+  <!-- Settings -->
+  <div class="card" style="margin-bottom:16px;padding:20px">
+    <h4 style="margin-bottom:16px">⚙️ Settings</h4>
+    <div class="flex flex-col gap-4">
+      <div class="form-group">
+        <label class="form-label" for="pref-shruti">Default Shruti</label>
+        <select id="pref-shruti" class="form-input form-select">
+          <option value="C">C</option><option value="C#">C#</option>
+          <option value="D">D</option><option value="D#">D#</option>
+          <option value="E">E</option><option value="F">F</option>
+          <option value="F#">F#</option><option value="G">G</option>
+          <option value="G#">G#</option><option value="A">A</option>
+          <option value="A#">A#</option><option value="B">B</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pref-instrument">Instrument</label>
+        <select id="pref-instrument" class="form-input form-select">
+          <option value="Voice">🎤 Voice</option>
+          <option value="Veena">🪕 Veena</option>
+          <option value="Flute">🪈 Flute</option>
+          <option value="Violin">🎻 Violin</option>
+          <option value="Mridangam">🥁 Mridangam</option>
+        </select>
+      </div>
+      <button class="btn btn-saffron" onclick="saveSettings()">💾 Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="card" style="padding:20px;border-color:rgba(239,68,68,0.3)">
+    <h4 style="margin-bottom:12px;color:var(--clr-red)">⚠️ Account</h4>
+    <div class="flex gap-3 flex-wrap">
+      <button onclick="logoutUser()" class="btn btn-outline" style="border-color:var(--clr-red);color:var(--clr-red)">🚪 Sign Out</button>
+      <button onclick="resetProgress()" class="btn btn-ghost" style="color:var(--clr-text-muted)">🔄 Reset Progress</button>
+    </div>
+  </div>
+
+</section>
+
+<script>
+function init_profile() {
+  const user = SS.getUser();
+  if (!user) return;
+
+  // Header
+  document.getElementById('profile-avatar').textContent = user.avatar || '🎵';
+  document.getElementById('profile-name').textContent = user.name || 'Musician';
+  document.getElementById('profile-email').textContent = user.email || '';
+  document.getElementById('profile-instrument').textContent = `${getInstrumentEmoji(user.instrument)} ${user.instrument || 'Voice'}`;
+  document.getElementById('profile-level-badge').textContent = `Level ${user.appLevel || 1} · ${user.xp || 0} XP`;
+
+  // Stats
+  UI.animateCounter(document.getElementById('prof-streak'), 0, user.streak || 0, 800);
+  UI.animateCounter(document.getElementById('prof-best-streak'), 0, user.longestStreak || 0, 800);
+  UI.animateCounter(document.getElementById('prof-lessons'), 0, user.completedLessons?.length || 0, 900);
+  UI.animateCounter(document.getElementById('prof-time'), 0, user.totalPracticeMin || 0, 800);
+
+  // Charts
+  const pitchData = (user.pitchSessions || []).slice(-7).map(s => s.accuracy || 0);
+  UI.renderBarChart(document.getElementById('pitch-chart'), pitchData, pitchData.map((_, i) => `S${i+1}`), '#06B6D4');
+
+  const talaData = (user.talaSessions || []).slice(-7).map(s => s.accuracy || 0);
+  UI.renderBarChart(document.getElementById('tala-chart'), talaData, talaData.map((_, i) => `S${i+1}`), '#FF6B00');
+
+  // Settings
+  document.getElementById('pref-shruti').value = user.shruti || 'C';
+  document.getElementById('pref-instrument').value = user.instrument || 'Voice';
+}
+
+function getInstrumentEmoji(inst) {
+  const map = { Voice:'🎤', Veena:'🪕', Flute:'🪈', Violin:'🎻', Mridangam:'🥁' };
+  return map[inst] || '🎵';
+}
+
+function saveSettings() {
+  const shruti = document.getElementById('pref-shruti').value;
+  const instrument = document.getElementById('pref-instrument').value;
+  SS.updateUser({ shruti, instrument });
+  AudioEngine.setInstrument(instrument);
+  UI.toast('Settings saved! ✅', 'success');
+}
+
+function logoutUser() {
+  UI.modal({
+    title: 'Sign Out',
+    content: '<p>Are you sure you want to sign out? Your progress is saved locally.</p>',
+    buttons: [
+      { label: 'Cancel', class: 'btn-outline', onclick: "document.querySelector('.modal-backdrop').remove()" },
+      { label: 'Sign Out', class: 'btn-saffron', onclick: "SS.logout(); App.navigate('login')" },
+    ]
+  });
+}
+
+function resetProgress() {
+  UI.modal({
+    title: '⚠️ Reset Progress',
+    content: '<p style="color:var(--clr-red)">This will reset all your lesson progress, XP, and achievements. Your account remains. This cannot be undone!</p>',
+    buttons: [
+      { label: 'Cancel', class: 'btn-outline', onclick: "document.querySelector('.modal-backdrop').remove()" },
+      { label: '⚠️ Reset', class: 'btn-ghost', onclick: "doResetProgress()" },
+    ]
+  });
+}
+
+function doResetProgress() {
+  document.querySelector('.modal-backdrop')?.remove();
+  SS.updateUser({
+    xp: 0, appLevel: 1, streak: 0, longestStreak: 0,
+    currentModule: 0, currentLesson: 0,
+    completedLessons: [], lessonScores: {},
+    sessions: [], totalPracticeMin: 0,
+    unlockedAchievements: [], pitchSessions: [], talaSessions: [],
+  });
+  UI.toast('Progress reset. Fresh start! 🌱', 'info');
+  App.navigate('dashboard');
+}
+
+function editProfile() {
+  const user = SS.getUser();
+  UI.modal({
+    title: 'Edit Profile',
+    content: `
+      <div class="flex flex-col gap-4">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" id="edit-name" class="form-input" value="${user.name || ''}"/>
+        </div>
+      </div>
+    `,
+    buttons: [
+      { label: 'Cancel', class: 'btn-outline', onclick: "document.querySelector('.modal-backdrop').remove()" },
+      { label: 'Save', class: 'btn-primary', onclick: "saveEditProfile()" },
+    ]
+  });
+}
+
+function saveEditProfile() {
+  const name = document.getElementById('edit-name')?.value?.trim();
+  if (name) {
+    SS.updateUser({ name });
+    document.getElementById('profile-name').textContent = name;
+    UI.toast('Profile updated! ✅', 'success');
+  }
+  document.querySelector('.modal-backdrop')?.remove();
+}
+
+function changeAvatar() {
+  const AVATARS = ['🎵','🎶','🎸','🎺','🎻','🥁','🪘','🪕','🪈','🎤','🌟','🌸','🦚','🦜','🌺','🔱','☀️','🌙','⭐','🦋','🎯','🏆','👑','🌈'];
+  const grid = `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${AVATARS.map(e => `<button onclick="selectAvatar('${e}', this)" style="font-size:28px;padding:8px;border-radius:10px;border:2px solid var(--clr-border);background:var(--clr-bg-surface);cursor:pointer">${e}</button>`).join('')}</div>`;
+  UI.modal({ title: '🎨 Choose Avatar', content: grid });
+}
+
+function selectAvatar(emoji, btn) {
+  SS.updateUser({ avatar: emoji });
+  document.getElementById('profile-avatar').textContent = emoji;
+  document.querySelector('.modal-backdrop')?.remove();
+  UI.toast('Avatar updated! ' + emoji, 'success');
+}
+</script>

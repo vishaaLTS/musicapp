@@ -1,0 +1,348 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Real-time Pitch Trainer
+     ═══════════════════════════════════════════════════════════ -->
+<section id="pitch-trainer-page" style="padding:24px 20px 100px;max-width:600px;margin:0 auto">
+
+  <div class="anim-fade-in-down text-center" style="margin-bottom:24px">
+    <h2 style="margin-bottom:4px">🎤 Pitch Trainer</h2>
+    <p class="text-secondary text-sm">Sing into your mic — see your pitch in real-time</p>
+  </div>
+
+  <!-- Settings Bar -->
+  <div class="card" style="padding:16px;margin-bottom:16px">
+    <div class="flex items-center gap-4 flex-wrap">
+      <div style="flex:1;min-width:140px">
+        <label class="form-label" for="shruti-select">Shruti (Tonic)</label>
+        <select id="shruti-select" class="form-input form-select" style="padding:8px 36px 8px 12px;font-size:14px">
+          <option value="C">C (Sa = 261 Hz)</option>
+          <option value="C#">C# (Sa = 277 Hz)</option>
+          <option value="D">D (Sa = 294 Hz)</option>
+          <option value="D#">D# (Sa = 311 Hz)</option>
+          <option value="E">E (Sa = 330 Hz)</option>
+          <option value="F">F (Sa = 349 Hz)</option>
+          <option value="F#">F# (Sa = 370 Hz)</option>
+          <option value="G">G (Sa = 392 Hz)</option>
+          <option value="G#">G# (Sa = 415 Hz)</option>
+          <option value="A">A (Sa = 440 Hz)</option>
+          <option value="A#">A# (Sa = 466 Hz)</option>
+          <option value="B">B (Sa = 494 Hz)</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <label class="form-label" for="target-swara">Target Swara</label>
+        <select id="target-swara" class="form-input form-select" style="padding:8px 36px 8px 12px;font-size:14px">
+          <option value="any">Any / Free Practice</option>
+          <option value="S">Sa (1)</option>
+          <option value="R2">Ri (2)</option>
+          <option value="G3">Ga (3)</option>
+          <option value="M1">Ma (4)</option>
+          <option value="P">Pa (5)</option>
+          <option value="D2">Da (6)</option>
+          <option value="N3">Ni (7)</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Drone</label>
+        <button id="drone-btn" class="btn btn-outline btn-sm" onclick="toggleDrone()">🎵 Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pitch Meter -->
+  <div class="card" style="padding:24px;margin-bottom:16px;text-align:center">
+    <!-- SVG Arc Gauge -->
+    <div class="pitch-meter" style="max-width:320px;margin:0 auto">
+      <svg viewBox="0 0 300 160" width="100%" aria-label="Pitch meter gauge">
+        <!-- Background arc -->
+        <path d="M 20 150 A 130 130 0 0 1 280 150" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+        <!-- Color zones: flat (red), in-tune (green), sharp (red) -->
+        <path d="M 20 150 A 130 130 0 0 1 80 40" fill="none" stroke="rgba(239,68,68,0.3)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 80 40 A 130 130 0 0 1 220 40" fill="none" stroke="rgba(16,185,129,0.5)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 220 40 A 130 130 0 0 1 280 150" fill="none" stroke="rgba(239,68,68,0.3)" stroke-width="14" stroke-linecap="round"/>
+
+        <!-- Center point -->
+        <line x1="150" y1="150" x2="150" y2="30" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4,4"/>
+
+        <!-- Labels -->
+        <text x="18" y="165" fill="rgba(239,68,68,0.8)" font-size="10" font-family="Inter" text-anchor="middle">Flat</text>
+        <text x="150" y="18" fill="rgba(16,185,129,0.9)" font-size="10" font-family="Inter" text-anchor="middle">In Tune</text>
+        <text x="282" y="165" fill="rgba(239,68,68,0.8)" font-size="10" font-family="Inter" text-anchor="middle">Sharp</text>
+
+        <!-- Needle -->
+        <g id="pitch-needle-group" transform="rotate(0 150 150)" style="transform-origin:150px 150px;transition:transform 0.12s ease">
+          <line x1="150" y1="155" x2="150" y2="35" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="7" fill="var(--clr-saffron)"/>
+          <circle cx="150" cy="150" r="4" fill="white"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Note Display -->
+    <div class="pitch-display">
+      <div id="pitch-note-name" class="pitch-note-name" style="color:var(--clr-text-muted)">—</div>
+      <div id="pitch-full-name" style="font-size:14px;color:var(--clr-text-muted);margin-top:4px">Start singing...</div>
+      <div id="pitch-cents" class="pitch-cents" style="color:var(--clr-text-muted)">0¢</div>
+      <div id="pitch-freq" class="pitch-freq">— Hz</div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="pitch-status" style="margin-top:16px;padding:10px 20px;border-radius:99px;background:var(--clr-bg-surface);display:inline-block;font-size:13px;font-weight:700;color:var(--clr-text-muted)">
+      🎤 Mic off
+    </div>
+
+    <!-- Waveform visualizer -->
+    <div class="waveform" id="pitch-waveform" style="margin-top:16px;justify-content:center">
+      <div class="waveform-bar" style="background:var(--clr-purple)"></div>
+      <div class="waveform-bar" style="background:var(--clr-purple-lt)"></div>
+      <div class="waveform-bar" style="background:var(--clr-saffron)"></div>
+      <div class="waveform-bar" style="background:var(--clr-saffron-lt)"></div>
+      <div class="waveform-bar" style="background:var(--clr-purple)"></div>
+      <div class="waveform-bar" style="background:var(--clr-purple-lt)"></div>
+      <div class="waveform-bar" style="background:var(--clr-saffron)"></div>
+    </div>
+  </div>
+
+  <!-- Start/Stop Button -->
+  <button id="mic-toggle-btn" class="btn btn-saffron btn-full btn-xl anim-pulse-glow" onclick="toggleMic()" style="margin-bottom:16px">
+    🎤 Start Pitch Detection
+  </button>
+
+  <!-- Target Swara Practice -->
+  <div class="card" style="padding:20px;margin-bottom:16px" id="target-practice-area">
+    <h4 style="margin-bottom:12px">🎯 Practice Target Swaras</h4>
+    <p class="text-sm text-secondary" style="margin-bottom:14px">Tap a swara to hear it, then match it with your voice.</p>
+    <div id="swara-buttons" class="flex flex-wrap gap-2">
+    </div>
+  </div>
+
+  <!-- Session Stats -->
+  <div class="card" style="padding:20px;margin-bottom:16px">
+    <h4 style="margin-bottom:14px">📊 Session Statistics</h4>
+    <div class="grid-3" style="gap:12px">
+      <div class="text-center">
+        <div id="stat-accuracy" class="stat-value text-green" style="font-size:24px">—</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+      <div class="text-center">
+        <div id="stat-hits" class="stat-value text-purple" style="font-size:24px">0</div>
+        <div class="stat-label">In-Tune Hits</div>
+      </div>
+      <div class="text-center">
+        <div id="stat-duration" class="stat-value text-saffron" style="font-size:24px">0s</div>
+        <div class="stat-label">Duration</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <canvas id="pitch-history-canvas" width="400" height="60" style="width:100%;border-radius:8px"></canvas>
+    </div>
+  </div>
+
+  <!-- Past Sessions -->
+  <div class="card" style="padding:20px">
+    <h4 style="margin-bottom:12px">📈 Recent Sessions</h4>
+    <div id="recent-pitch-sessions"></div>
+  </div>
+
+</section>
+
+<script>
+let _pitchActive = false;
+let _droneOn = false;
+let _pitchStats = { hits: 0, total: 0, startTime: null };
+let _pitchHistory = [];
+let _sessionTimer = null;
+
+function init_pitch_trainer() {
+  // Set saved shruti
+  const shruti = SS.getSetting('shruti', 'C');
+  const shrutiSelect = document.getElementById('shruti-select');
+  if (shrutiSelect) shrutiSelect.value = shruti;
+
+  shrutiSelect.addEventListener('change', () => {
+    SS.setSetting('shruti', shrutiSelect.value);
+    if (_droneOn) { AudioEngine.stopDrone(); AudioEngine.startDrone(shrutiSelect.value); }
+  });
+
+  // Swara buttons
+  renderSwaraButtons();
+
+  // Recent sessions
+  renderRecentSessions();
+}
+
+function renderSwaraButtons() {
+  const container = document.getElementById('swara-buttons');
+  const swaras = [
+    {key:'S', label:'Sa',color:'var(--clr-saffron)'},
+    {key:'R2',label:'Ri',color:'var(--clr-purple)'},
+    {key:'G3',label:'Ga',color:'var(--clr-teal)'},
+    {key:'M1',label:'Ma',color:'var(--clr-green)'},
+    {key:'P', label:'Pa',color:'var(--clr-saffron-lt)'},
+    {key:'D2',label:'Da',color:'var(--clr-purple-lt)'},
+    {key:'N3',label:'Ni',color:'var(--clr-gold)'},
+  ];
+  swaras.forEach(s => {
+    const btn = document.createElement('button');
+    btn.style.cssText = `padding:10px 16px;border-radius:10px;border:1.5px solid ${s.color}44;background:${s.color}15;color:${s.color};font-family:var(--font-display);font-weight:700;font-size:16px;cursor:pointer;transition:all 0.2s;flex:1;min-width:48px`;
+    btn.textContent = s.label;
+    btn.setAttribute('aria-label', `Play ${s.label} swara`);
+    btn.addEventListener('click', () => {
+      btn.style.transform = 'scale(1.15)';
+      AudioEngine.playSwara(s.key, document.getElementById('shruti-select').value);
+      setTimeout(() => btn.style.transform = 'scale(1)', 200);
+    });
+    container.appendChild(btn);
+  });
+}
+
+async function toggleMic() {
+  const btn = document.getElementById('mic-toggle-btn');
+  if (_pitchActive) {
+    // Stop
+    _pitchActive = false;
+    AudioEngine.stopMic();
+    btn.innerHTML = '🎤 Start Pitch Detection';
+    btn.className = 'btn btn-saffron btn-full btn-xl anim-pulse-glow';
+    clearInterval(_sessionTimer);
+    document.getElementById('pitch-status').innerHTML = '🎤 Mic off';
+    document.getElementById('pitch-waveform').classList.remove('active');
+    saveSession();
+  } else {
+    // Start
+    btn.innerHTML = '⏳ Requesting mic...';
+    btn.disabled = true;
+
+    const ok = await AudioEngine.startMic(onPitchDetected);
+    if (!ok) {
+      UI.toast('Mic access denied. Allow microphone in browser settings.', 'error');
+      btn.innerHTML = '🎤 Start Pitch Detection';
+      btn.disabled = false;
+      return;
+    }
+
+    _pitchActive = true;
+    _pitchStats = { hits: 0, total: 0, startTime: Date.now() };
+    _pitchHistory = [];
+    btn.innerHTML = '⏹ Stop Listening';
+    btn.className = 'btn btn-outline btn-full btn-xl';
+    btn.disabled = false;
+    document.getElementById('pitch-status').innerHTML = '🎙️ <span style="color:var(--clr-green)">Listening...</span>';
+    document.getElementById('pitch-waveform').classList.add('active');
+
+    // Timer
+    _sessionTimer = setInterval(() => {
+      const elapsed = Math.round((Date.now() - _pitchStats.startTime) / 1000);
+      document.getElementById('stat-duration').textContent = elapsed + 's';
+    }, 1000);
+  }
+}
+
+function onPitchDetected(freq) {
+  if (!_pitchActive || freq < 50) {
+    // No pitch
+    document.getElementById('pitch-note-name').textContent = '—';
+    document.getElementById('pitch-note-name').style.color = 'var(--clr-text-muted)';
+    return;
+  }
+
+  const shruti = SS.getSetting('shruti', 'C');
+  const result = AudioEngine.freqToSwara(freq, shruti);
+  if (!result) return;
+
+  const noteEl = document.getElementById('pitch-note-name');
+  const fullEl = document.getElementById('pitch-full-name');
+  const centsEl = document.getElementById('pitch-cents');
+  const freqEl = document.getElementById('pitch-freq');
+  const statusEl = document.getElementById('pitch-status');
+
+  noteEl.textContent = result.name;
+  fullEl.textContent = result.swara + ' (' + result.octave + ')';
+  freqEl.textContent = Math.round(freq) + ' Hz';
+  centsEl.textContent = (result.cents > 0 ? '+' : '') + result.cents + '¢';
+
+  // Color based on accuracy
+  if (result.inTune) {
+    noteEl.style.color = 'var(--clr-green)';
+    centsEl.style.color = 'var(--clr-green)';
+    statusEl.innerHTML = '🎯 <span style="color:var(--clr-green);font-weight:800">IN TUNE!</span>';
+    statusEl.style.borderColor = 'var(--clr-green)';
+    _pitchStats.hits++;
+  } else if (result.sharp) {
+    noteEl.style.color = 'var(--clr-red)';
+    centsEl.style.color = 'var(--clr-red)';
+    statusEl.innerHTML = '⬆️ <span style="color:var(--clr-red)">Sharp</span>';
+    statusEl.style.borderColor = 'var(--clr-red)';
+  } else {
+    noteEl.style.color = 'var(--clr-gold)';
+    centsEl.style.color = 'var(--clr-gold)';
+    statusEl.innerHTML = '⬇️ <span style="color:var(--clr-gold)">Flat</span>';
+    statusEl.style.borderColor = 'var(--clr-gold)';
+  }
+
+  // Move needle: -90deg = flat, 0 = center, +90 = sharp
+  const angle = Math.max(-80, Math.min(80, result.cents * 0.8));
+  document.getElementById('pitch-needle-group').setAttribute('transform', `rotate(${angle} 150 150)`);
+
+  _pitchStats.total++;
+  const accuracy = Math.round((_pitchStats.hits / _pitchStats.total) * 100);
+  document.getElementById('stat-accuracy').textContent = accuracy + '%';
+  document.getElementById('stat-hits').textContent = _pitchStats.hits;
+
+  // History chart
+  _pitchHistory.push(result.inTune ? 100 : result.accuracy);
+  if (_pitchHistory.length > 50) _pitchHistory.shift();
+  UI.renderLineChart(document.getElementById('pitch-history-canvas'), _pitchHistory, '#10B981');
+}
+
+function toggleDrone() {
+  const btn = document.getElementById('drone-btn');
+  const shruti = document.getElementById('shruti-select').value;
+  if (_droneOn) {
+    AudioEngine.stopDrone();
+    _droneOn = false;
+    btn.textContent = '🎵 Off';
+    btn.className = 'btn btn-outline btn-sm';
+  } else {
+    AudioEngine.startDrone(shruti);
+    _droneOn = true;
+    btn.textContent = '🔇 Stop';
+    btn.className = 'btn btn-saffron btn-sm';
+  }
+}
+
+function saveSession() {
+  if (!_pitchStats.startTime || _pitchStats.total < 5) return;
+  const accuracy = Math.round((_pitchStats.hits / _pitchStats.total) * 100);
+  const duration = Math.round((Date.now() - _pitchStats.startTime) / 1000);
+  const shruti = SS.getSetting('shruti', 'C');
+
+  SS.addPitchSession({ accuracy, duration, shruti, samples: _pitchStats.total });
+  SS.addPracticeSession({ durationMin: Math.round(duration / 60), type: 'pitch' });
+  SS.updateStreak();
+  App.checkAndShowAchievements();
+  App.updateHeader();
+
+  UI.toast(`Session saved! Accuracy: ${accuracy}%`, accuracy >= 80 ? 'success' : 'info');
+  renderRecentSessions();
+}
+
+function renderRecentSessions() {
+  const user = SS.getUser();
+  const sessions = (user?.pitchSessions || []).slice(-5).reverse();
+  const container = document.getElementById('recent-pitch-sessions');
+  if (sessions.length === 0) {
+    container.innerHTML = '<p class="text-sm text-muted">No sessions yet. Start singing! 🎤</p>';
+    return;
+  }
+  container.innerHTML = sessions.map(s => {
+    const acc = s.accuracy || 0;
+    const color = acc >= 80 ? 'var(--clr-green)' : acc >= 60 ? 'var(--clr-gold)' : 'var(--clr-red)';
+    return `<div class="flex items-center gap-3" style="padding:10px 0;border-bottom:1px solid var(--clr-border)">
+      <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <div style="flex:1;font-size:13px">${new Date(s.date).toLocaleDateString()}</div>
+      <div class="badge" style="background:${color}22;color:${color};border-color:${color}44">${acc}%</div>
+      <div style="font-size:12px;color:var(--clr-text-muted)">${s.duration}s</div>
+    </div>`;
+  }).join('');
+}
+</script>

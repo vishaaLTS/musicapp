@@ -1,0 +1,101 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Modules Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="modules-page" style="padding:24px 20px 100px">
+
+  <div class="anim-fade-in-down" style="margin-bottom:24px">
+    <h2 style="margin-bottom:4px">🎓 Curriculum</h2>
+    <p class="text-secondary text-sm">Complete all 6 modules to master Carnatic music</p>
+  </div>
+
+  <!-- Overall Progress -->
+  <div class="card" style="margin-bottom:24px;padding:20px;background:linear-gradient(135deg,rgba(124,58,237,0.1),var(--clr-bg-card))">
+    <div class="flex justify-between items-center" style="margin-bottom:10px">
+      <span style="font-weight:700">Overall Progress</span>
+      <span id="overall-pct" class="badge badge-purple">0%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+    </div>
+    <div style="font-size:12px;color:var(--clr-text-muted);margin-top:6px" id="overall-text">0 lessons completed</div>
+  </div>
+
+  <!-- Module Cards -->
+  <div id="modules-list" class="flex flex-col gap-4"></div>
+
+</section>
+
+<script>
+function init_modules() {
+  const user = SS.getUser();
+  const curriculum = window.CURRICULUM;
+
+  // Overall progress
+  const totalLessons = curriculum.reduce((sum, m) => sum + m.lessons.length, 0);
+  const doneLessons = user.completedLessons?.length || 0;
+  const totalPct = Math.round((doneLessons / totalLessons) * 100);
+  document.getElementById('overall-pct').textContent = totalPct + '%';
+  setTimeout(() => { document.getElementById('overall-bar').style.width = totalPct + '%'; }, 200);
+  document.getElementById('overall-text').textContent = `${doneLessons} of ${totalLessons} lessons completed`;
+
+  // Module cards
+  const list = document.getElementById('modules-list');
+  list.innerHTML = '';
+
+  curriculum.forEach((module, mIdx) => {
+    const progress = SS.getModuleProgress(mIdx);
+    const isUnlocked = mIdx === 0 || SS.isLessonUnlocked(mIdx, 0);
+    const isCompleted = progress === 100;
+    const isCurrent = mIdx === user.currentModule;
+
+    const card = document.createElement('div');
+    card.className = 'card module-card anim-fade-in-up';
+    card.style.cssText = `animation-delay:${mIdx * 0.08}s;cursor:${isUnlocked ? 'pointer' : 'default'};--accent-from:${module.accentFrom};--accent-to:${module.accentTo};${!isUnlocked ? 'opacity:0.6' : ''}`;
+    card.innerHTML = `
+      <div class="shine" aria-hidden="true"></div>
+      <div style="padding:20px">
+        <div class="flex items-center gap-4" style="margin-bottom:16px">
+          <div style="font-size:40px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,${module.accentFrom}33,${module.accentTo}22);border:1px solid ${module.accentFrom}44;flex-shrink:0">
+            ${isUnlocked ? module.icon : '🔒'}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="badge badge-saffron" style="font-size:10px">Module ${mIdx + 1}</div>
+              ${isCurrent ? '<div class="badge badge-teal" style="font-size:10px">📍 Current</div>' : ''}
+              ${isCompleted ? '<div class="badge badge-green" style="font-size:10px">✅ Complete</div>' : ''}
+              ${!isUnlocked ? '<div class="badge" style="font-size:10px;background:rgba(100,100,100,0.2);color:var(--clr-text-muted)">🔒 Locked</div>' : ''}
+            </div>
+            <h4 style="margin:4px 0 2px;font-size:17px">${module.title}</h4>
+            <p style="font-size:12px;margin:0;color:var(--clr-text-muted)">${module.subtitle}</p>
+          </div>
+          <div style="font-size:20px;color:var(--clr-text-muted);flex-shrink:0">${isUnlocked ? '→' : '🔒'}</div>
+        </div>
+
+        <!-- Skills chips -->
+        <div class="flex flex-wrap gap-2" style="margin-bottom:14px">
+          ${module.skills.slice(0, 4).map(s => `<span style="font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,0.06);color:var(--clr-text-muted)">${s}</span>`).join('')}
+          ${module.skills.length > 4 ? `<span style="font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,0.06);color:var(--clr-text-muted)">+${module.skills.length - 4} more</span>` : ''}
+        </div>
+
+        <!-- Duration & Progress -->
+        <div class="flex items-center justify-between" style="margin-bottom:8px">
+          <span style="font-size:12px;color:var(--clr-text-muted)">⏱️ ${module.duration}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--clr-saffron-lt)">${progress}%</span>
+        </div>
+        <div class="progress-bar-wrap" style="height:6px">
+          <div class="progress-bar-fill" style="width:${progress}%;background:linear-gradient(90deg,${module.accentFrom},${module.accentTo})"></div>
+        </div>
+        <div style="font-size:11px;color:var(--clr-text-muted);margin-top:5px">${module.lessons.filter((_,i) => SS.isLessonCompleted(mIdx, i)).length} of ${module.lessons.length} lessons</div>
+      </div>
+    `;
+
+    if (isUnlocked) {
+      card.addEventListener('click', () => {
+        App.navigate('lesson', { moduleIdx: mIdx, lessonIdx: user.currentModule === mIdx ? user.currentLesson : 0 });
+      });
+    }
+
+    list.appendChild(card);
+  });
+}
+</script>

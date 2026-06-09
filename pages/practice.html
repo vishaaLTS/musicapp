@@ -1,0 +1,285 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Practice Page (Daily Tasks)
+     ═══════════════════════════════════════════════════════════ -->
+<section id="practice-page" style="padding:24px 20px 100px">
+
+  <div class="anim-fade-in-down" style="margin-bottom:24px">
+    <h2 style="margin-bottom:4px">🎵 Practice Hub</h2>
+    <p class="text-secondary text-sm">Daily tasks, tools, and creative exercises</p>
+  </div>
+
+  <!-- Daily Practice Card -->
+  <div class="card" style="background:linear-gradient(135deg,rgba(124,58,237,0.15),var(--clr-bg-card));margin-bottom:20px;padding:24px">
+    <div class="flex justify-between items-start" style="margin-bottom:16px">
+      <div>
+        <h3 style="margin-bottom:4px">📅 Today's Tasks</h3>
+        <p id="practice-date" class="text-sm text-muted"></p>
+      </div>
+      <div id="practice-streak-badge" class="streak-counter"></div>
+    </div>
+
+    <!-- Reward progress -->
+    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin-bottom:16px">
+      <div class="flex justify-between items-center" style="margin-bottom:8px">
+        <span style="font-size:13px;font-weight:600">Daily Reward Progress</span>
+        <span id="reward-progress-text" style="font-size:13px;color:var(--clr-gold-lt);font-weight:700">0/3</span>
+      </div>
+      <div class="progress-bar-wrap progress-bar-gold" style="height:10px">
+        <div class="progress-bar-fill" id="reward-bar" style="width:0%;background:linear-gradient(90deg,var(--clr-gold-dk),var(--clr-gold-lt))"></div>
+      </div>
+      <div style="font-size:11px;color:var(--clr-text-muted);margin-top:5px">Complete all tasks to claim your daily reward! 🎁</div>
+    </div>
+
+    <div id="practice-tasks-list"></div>
+
+    <button id="claim-reward-btn" class="btn btn-gold btn-full btn-lg hidden" onclick="claimDailyReward()" style="margin-top:16px">
+      🎁 Claim Daily Reward!
+    </button>
+  </div>
+
+  <!-- Quick Trainers -->
+  <h3 class="section-title" style="margin-bottom:14px">⚡ Quick Trainers</h3>
+  <div class="grid-2" style="gap:12px;margin-bottom:20px">
+    <button onclick="App.navigate('pitch-trainer')" class="card card-hover" style="border:none;text-align:left;padding:20px;cursor:pointer;background:linear-gradient(135deg,rgba(6,182,212,0.12),var(--clr-bg-card))">
+      <div style="font-size:32px;margin-bottom:8px">🎤</div>
+      <div style="font-weight:700">Pitch Trainer</div>
+      <div style="font-size:12px;color:var(--clr-text-muted);margin-top:2px">Real-time pitch detection</div>
+      <div class="badge badge-teal" style="margin-top:10px;font-size:10px">AI-Powered</div>
+    </button>
+    <button onclick="App.navigate('tala-trainer')" class="card card-hover" style="border:none;text-align:left;padding:20px;cursor:pointer;background:linear-gradient(135deg,rgba(255,107,0,0.12),var(--clr-bg-card))">
+      <div style="font-size:32px;margin-bottom:8px">🥁</div>
+      <div style="font-weight:700">Tala Trainer</div>
+      <div style="font-size:12px;color:var(--clr-text-muted);margin-top:2px">Beat keeping practice</div>
+      <div class="badge badge-saffron" style="margin-top:10px;font-size:10px">6 Talas</div>
+    </button>
+  </div>
+
+  <!-- Practice Exercises -->
+  <h3 class="section-title" style="margin-bottom:14px">🎼 Practice Exercises</h3>
+  <div class="flex flex-col gap-3" id="practice-exercises"></div>
+
+  <!-- Raga Quiz Mini-Game -->
+  <div class="card" style="margin-top:20px;padding:24px;background:linear-gradient(135deg,rgba(245,158,11,0.1),var(--clr-bg-card))">
+    <h3 style="margin-bottom:8px">🎯 Raga Quiz</h3>
+    <p class="text-sm text-secondary" style="margin-bottom:16px">Listen and identify the raga pattern!</p>
+    <div id="raga-quiz-area">
+      <button class="btn btn-gold btn-full" onclick="startRagaQuiz()">▶ Play Raga Pattern</button>
+    </div>
+  </div>
+
+  <!-- Practice Tips -->
+  <div class="card" style="margin-top:16px;padding:20px;border-left:3px solid var(--clr-purple)">
+    <h4 style="margin-bottom:8px">💡 Today's Tip</h4>
+    <p id="practice-tip" class="text-sm" style="line-height:1.8"></p>
+  </div>
+
+</section>
+
+<script>
+const PRACTICE_TIPS = [
+  "Practice at the same time every day — your body learns rhythm through consistency.",
+  "Always practice with a shruti (tanpura drone). It trains your ear to stay in tune.",
+  "Slow practice is fast learning. Master the slow tempo before increasing speed.",
+  "Focus on one varisai at a time until it's perfect, then move to the next.",
+  "Record yourself once a week and listen back — you'll hear things you miss while singing.",
+  "Gamakas (ornaments) come naturally with practice. Don't force them early on.",
+  "Keeping tala while singing is a skill — practice clapping tala even when you listen to music.",
+  "Understand the meaning of what you sing — it improves expression (bhava).",
+  "Daily 20 minutes beats weekly 2 hours. Consistency is the guru of music.",
+  "When a note feels off, stop and identify exactly which note — then fix only that.",
+];
+
+const EXERCISES = [
+  { icon:'🎵', name:'Sarali Varisai Drill', desc:'Sing all 7 sarali varisai at 3 speeds', xp:25, action:'modules', moduleIdx:0 },
+  { icon:'🔄', name:'Raga Aalapanam', desc:'Free improvise in Hamsadhwani for 3 min', xp:30, action:'pitch-trainer' },
+  { icon:'🥁', name:'Konakkol Round', desc:'Recite Ta Ka Di Mi in Adi for 5 cycles', xp:20, action:'tala-trainer' },
+  { icon:'📖', name:'Theory Review', desc:'Review today\'s raga arohana/avarohana', xp:15, action:'theory' },
+  { icon:'🎯', name:'Pitch Challenge', desc:'Hold each swara steady for 5 seconds', xp:35, action:'pitch-trainer' },
+];
+
+function init_practice() {
+  const user = SS.getUser();
+  if (!user) return;
+
+  // Date & streak
+  document.getElementById('practice-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long' });
+  document.getElementById('practice-streak-badge').innerHTML = `<span class="streak-fire">🔥</span><span class="streak-count">${user.streak || 0}</span><span style="font-size:12px;color:var(--clr-text-muted);margin-left:4px">day streak</span>`;
+
+  // Daily tasks
+  renderPracticeTasks(user);
+
+  // Exercises
+  renderExercises();
+
+  // Tip
+  const tipEl = document.getElementById('practice-tip');
+  if (tipEl) {
+    const idx = new Date().getDate() % PRACTICE_TIPS.length;
+    tipEl.textContent = PRACTICE_TIPS[idx];
+  }
+}
+
+function renderPracticeTasks(user) {
+  const tasks = SS.getDailyTasks();
+  const done = user.dailyTasksDone || [];
+  const doneCount = done.length;
+
+  document.getElementById('reward-progress-text').textContent = `${doneCount}/${tasks.length}`;
+  const pct = Math.round((doneCount / tasks.length) * 100);
+  setTimeout(() => { document.getElementById('reward-bar').style.width = pct + '%'; }, 200);
+
+  const allDone = doneCount >= tasks.length;
+  const claimBtn = document.getElementById('claim-reward-btn');
+  claimBtn.classList.toggle('hidden', !allDone || (user.dailyRewardClaimed === new Date().toDateString()));
+
+  const list = document.getElementById('practice-tasks-list');
+  list.innerHTML = '';
+
+  tasks.forEach((task, i) => {
+    const completed = done.includes(i);
+    const div = document.createElement('div');
+    div.style.cssText = `display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;margin-bottom:10px;background:${completed ? 'rgba(16,185,129,0.08)' : 'var(--clr-bg-surface)'};border:1px solid ${completed ? 'rgba(16,185,129,0.3)' : 'var(--clr-border)'};cursor:${completed ? 'default' : 'pointer'};transition:all 0.2s`;
+    div.innerHTML = `
+      <div style="font-size:30px;width:44px;text-align:center">${task.icon}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px;${completed ? 'text-decoration:line-through;opacity:0.6' : ''}">${task.title}</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);margin-top:2px">${task.description}</div>
+      </div>
+      <div class="flex flex-col items-end gap-2">
+        <span class="badge badge-gold" style="font-size:10px">+${task.xp} XP</span>
+        <div style="width:24px;height:24px;border-radius:50%;border:2px solid ${completed ? 'var(--clr-green)' : 'var(--clr-border)'};background:${completed ? 'var(--clr-green)' : 'transparent'};display:flex;align-items:center;justify-content:center;font-size:12px;color:white">${completed ? '✓' : ''}</div>
+      </div>
+    `;
+
+    if (!completed) {
+      div.addEventListener('click', () => {
+        SS.completeDailyTask(i);
+        const result = SS.addXP(task.xp);
+        SS.addPracticeSession({ durationMin: 5, type: 'daily' });
+        SS.updateStreak();
+        UI.toast(`+${task.xp} XP! 🎉`, 'gold');
+        if (result.levelUp) setTimeout(() => UI.showLevelUp(result.newLevel), 500);
+        App.checkAndShowAchievements();
+        App.updateHeader();
+
+        // Navigate
+        if (task.action) {
+          setTimeout(() => {
+            if (task.action === 'modules') App.navigate('lesson', { moduleIdx: task.moduleIdx || 0, lessonIdx: 0 });
+            else App.navigate(task.action);
+          }, 800);
+        }
+
+        renderPracticeTasks(SS.getUser());
+      });
+    }
+    list.appendChild(div);
+  });
+}
+
+function claimDailyReward() {
+  const user = SS.getUser();
+  const streakDays = user.streak || 1;
+
+  // Reward scales with streak
+  let rewardXP = 50;
+  let rewardMsg = 'Daily practice reward!';
+  let rewardIcon = '🎁';
+
+  if (streakDays >= 30) { rewardXP = 300; rewardMsg = 'Incredible 30-day streak!'; rewardIcon = '👑'; }
+  else if (streakDays >= 14) { rewardXP = 150; rewardMsg = '2-week dedication!'; rewardIcon = '🌟'; }
+  else if (streakDays >= 7) { rewardXP = 100; rewardMsg = 'One week strong!'; rewardIcon = '🔥'; }
+
+  SS.addXP(rewardXP);
+  SS.updateUser({ dailyRewardClaimed: new Date().toDateString() });
+
+  UI.showReward({
+    title: 'Daily Reward Claimed!',
+    subtitle: rewardMsg,
+    icon: rewardIcon,
+    xp: rewardXP,
+  });
+
+  document.getElementById('claim-reward-btn').classList.add('hidden');
+  App.updateHeader();
+}
+
+function renderExercises() {
+  const container = document.getElementById('practice-exercises');
+  EXERCISES.forEach((ex, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = `display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;background:var(--clr-bg-card);border:1px solid var(--clr-border);cursor:pointer;transition:all 0.2s;animation:fadeInUp 0.4s ease both;animation-delay:${i*0.05}s`;
+    div.innerHTML = `
+      <div style="font-size:28px;width:44px;text-align:center">${ex.icon}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${ex.name}</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);margin-top:2px">${ex.desc}</div>
+      </div>
+      <div class="flex flex-col items-end gap-2">
+        <span class="badge badge-purple" style="font-size:10px">+${ex.xp} XP</span>
+        <span style="font-size:18px;color:var(--clr-text-muted)">→</span>
+      </div>
+    `;
+    div.addEventListener('mouseover', () => div.style.borderColor = 'var(--clr-purple-lt)');
+    div.addEventListener('mouseout', () => div.style.borderColor = 'var(--clr-border)');
+    div.addEventListener('click', () => {
+      if (ex.action === 'modules') App.navigate('lesson', { moduleIdx: ex.moduleIdx || 0 });
+      else App.navigate(ex.action);
+    });
+    container.appendChild(div);
+  });
+}
+
+// Raga Quiz mini-game
+let _ragaQuizActive = false;
+let _ragaQuizAnswer = null;
+
+function startRagaQuiz() {
+  const ragas = window.RAGAS || [];
+  const selected = ragas[Math.floor(Math.random() * ragas.length)];
+  _ragaQuizAnswer = selected;
+
+  // Play scale notes for this raga
+  const shruti = SS.getSetting('shruti', 'C');
+  // Parse arohana into swara keys
+  const swaraPattern = ['S','R2','G3','M1','P','D2','N3','S'];
+  AudioEngine.playSwaraSequence(swaraPattern.slice(0, 5), shruti, 70);
+
+  // Show options
+  const others = ragas.filter(r => r.name !== selected.name).sort(() => 0.5-Math.random()).slice(0, 3);
+  const options = [selected, ...others].sort(() => 0.5-Math.random());
+
+  const area = document.getElementById('raga-quiz-area');
+  area.innerHTML = `
+    <div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.05);margin-bottom:14px;font-size:13px;text-align:center">
+      🎵 Which raga did you hear? (ascending pattern played)
+    </div>
+    <div class="flex flex-col gap-2" id="raga-options">
+      ${options.map((r, i) => `
+        <button class="quiz-option" onclick="answerRagaQuiz('${r.name}', '${selected.name}', this)">
+          <span class="option-letter">${['A','B','C','D'][i]}</span>
+          ${r.name}
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="startRagaQuiz()" style="margin-top:12px">▶ Play Again</button>
+  `;
+}
+
+function answerRagaQuiz(chosen, correct, btn) {
+  document.querySelectorAll('#raga-options .quiz-option').forEach(b => {
+    b.disabled = true;
+    const ragaName = b.textContent.trim().replace(/^[A-D]\s*/, '');
+    if (ragaName === correct) b.classList.add('correct');
+    else if (ragaName === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  if (chosen === correct) {
+    UI.toast('Correct! 🎯 +15 XP', 'success');
+    SS.addXP(15);
+    App.updateHeader();
+  } else {
+    UI.toast(`Correct answer: ${correct}`, 'info');
+  }
+}
+</script>

@@ -1,0 +1,194 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Login & Register Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="login-page" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden">
+
+  <!-- Decorative background orbs -->
+  <div aria-hidden="true" style="position:absolute;top:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(124,58,237,0.2),transparent);border-radius:50%;pointer-events:none"></div>
+  <div aria-hidden="true" style="position:absolute;bottom:-80px;right:-80px;width:350px;height:350px;background:radial-gradient(circle,rgba(255,107,0,0.15),transparent);border-radius:50%;pointer-events:none"></div>
+
+  <!-- Logo -->
+  <div class="text-center anim-fade-in-down" style="margin-bottom:40px">
+    <div style="font-size:64px;animation:floatSlow 4s ease-in-out infinite;display:inline-block">🎵</div>
+    <h1 class="gradient-text" style="font-size:36px;margin:12px 0 6px">SwaraSadhana</h1>
+    <p style="color:var(--clr-text-muted);font-size:14px">ஸ்வர சாதனை — Your Carnatic Music Journey</p>
+  </div>
+
+  <!-- Auth Card -->
+  <div class="card-glass anim-fade-in-up" style="width:100%;max-width:420px;padding:36px">
+
+    <!-- Tabs -->
+    <div class="tabs" style="margin-bottom:28px" role="tablist">
+      <button class="tab active" id="tab-login" role="tab" aria-selected="true" onclick="showAuthTab('login')">Sign In</button>
+      <button class="tab" id="tab-register" role="tab" aria-selected="false" onclick="showAuthTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" novalidate>
+      <div class="flex flex-col gap-4">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email</label>
+          <div class="form-input-icon">
+            <span class="icon">📧</span>
+            <input type="email" id="login-email" class="form-input" placeholder="your@email.com" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="form-input-icon" style="position:relative">
+            <span class="icon">🔒</span>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" autocomplete="current-password" required/>
+            <button type="button" onclick="togglePassword('login-password',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--clr-text-muted);font-size:16px">👁</button>
+          </div>
+        </div>
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn" style="margin-top:8px">
+          Sign In ✨
+        </button>
+        <p class="text-center text-sm text-muted">New here? <button type="button" onclick="showAuthTab('register')" style="background:none;border:none;color:var(--clr-purple-lt);cursor:pointer;font-weight:600">Create account</button></p>
+      </div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="hidden" novalidate>
+      <div class="flex flex-col gap-4">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <div class="form-input-icon">
+            <span class="icon">👤</span>
+            <input type="text" id="reg-name" class="form-input" placeholder="Your name" autocomplete="name" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email</label>
+          <div class="form-input-icon">
+            <span class="icon">📧</span>
+            <input type="email" id="reg-email" class="form-input" placeholder="your@email.com" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="form-input-icon">
+            <span class="icon">🔒</span>
+            <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters" autocomplete="new-password" required minlength="6"/>
+          </div>
+        </div>
+        <div id="register-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-saffron btn-full btn-lg" id="reg-btn" style="margin-top:8px">
+          Begin Journey 🚀
+        </button>
+      </div>
+    </form>
+
+    <!-- Demo login -->
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--clr-border);text-align:center">
+      <p class="text-xs text-muted" style="margin-bottom:10px">Try the app instantly</p>
+      <button type="button" onclick="demoLogin()" class="btn btn-outline btn-sm btn-round" style="width:100%">
+        🎵 Demo Account — Start Exploring
+      </button>
+    </div>
+  </div>
+
+  <!-- Features preview -->
+  <div class="flex gap-4 flex-wrap justify-center anim-fade-in" style="margin-top:32px;animation-delay:400ms">
+    <div class="badge badge-saffron">🎵 Real-time Pitch Detection</div>
+    <div class="badge badge-purple">🥁 Tala Training</div>
+    <div class="badge badge-gold">🏆 Gamified Learning</div>
+    <div class="badge badge-teal">📚 6 Complete Modules</div>
+  </div>
+</section>
+
+<script>
+function init_login() {
+  document.getElementById('login-form').addEventListener('submit', handleLogin);
+  document.getElementById('register-form').addEventListener('submit', handleRegister);
+}
+
+function showAuthTab(tab) {
+  const loginForm = document.getElementById('login-form');
+  const regForm = document.getElementById('register-form');
+  const tabLogin = document.getElementById('tab-login');
+  const tabReg = document.getElementById('tab-register');
+  if (tab === 'login') {
+    loginForm.classList.remove('hidden');
+    regForm.classList.add('hidden');
+    tabLogin.classList.add('active'); tabLogin.setAttribute('aria-selected','true');
+    tabReg.classList.remove('active'); tabReg.setAttribute('aria-selected','false');
+  } else {
+    loginForm.classList.add('hidden');
+    regForm.classList.remove('hidden');
+    tabReg.classList.add('active'); tabReg.setAttribute('aria-selected','true');
+    tabLogin.classList.remove('active'); tabLogin.setAttribute('aria-selected','false');
+  }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+
+  try {
+    errEl.classList.add('hidden');
+    btn.disabled = true; btn.textContent = '⏳ Signing in...';
+    SS.login(email, password);
+    UI.toast('Welcome back! 🎵', 'success');
+    setTimeout(() => App.navigate('dashboard'), 300);
+  } catch(err) {
+    errEl.textContent = '❌ ' + err.message;
+    errEl.classList.remove('hidden');
+    btn.disabled = false; btn.innerHTML = 'Sign In ✨';
+  }
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('register-error');
+  const btn = document.getElementById('reg-btn');
+
+  if (!name || !email || !password) {
+    errEl.textContent = '❌ All fields are required';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = '❌ Password must be at least 6 characters';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    errEl.classList.add('hidden');
+    btn.disabled = true; btn.textContent = '⏳ Creating account...';
+    SS.register(name, email, password, 'Voice', 'Beginner');
+    UI.toast('Account created! Welcome 🎉', 'success');
+    setTimeout(() => App.navigate('onboarding'), 300);
+  } catch(err) {
+    errEl.textContent = '❌ ' + err.message;
+    errEl.classList.remove('hidden');
+    btn.disabled = false; btn.innerHTML = 'Begin Journey 🚀';
+  }
+}
+
+function demoLogin() {
+  try { SS.login('demo@swarasadhana.app', 'demo123'); }
+  catch {
+    try { SS.register('Demo User', 'demo@swarasadhana.app', 'demo123', 'Voice', 'Beginner'); }
+    catch {}
+    SS.login('demo@swarasadhana.app', 'demo123');
+  }
+  SS.updateUser({ streak: 5, xp: 450, appLevel: 3, currentModule: 1, currentLesson: 2 });
+  App.navigate('dashboard');
+}
+
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isVisible = input.type === 'text';
+  input.type = isVisible ? 'password' : 'text';
+  btn.textContent = isVisible ? '👁' : '🙈';
+}
+</script>

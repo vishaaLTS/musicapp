@@ -1,0 +1,431 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Lesson Player Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="lesson-page" style="padding:0 0 100px;max-width:800px;margin:0 auto">
+
+  <!-- Lesson Header -->
+  <div id="lesson-header" style="padding:20px;background:var(--clr-bg-card);border-bottom:1px solid var(--clr-border);margin-bottom:0">
+    <div class="flex items-center gap-3" style="margin-bottom:12px">
+      <button onclick="App.navigate('modules')" class="btn btn-ghost btn-icon-sm" aria-label="Back to modules">←</button>
+      <div id="lesson-breadcrumb" class="text-sm text-muted flex-1"></div>
+    </div>
+    <h2 id="lesson-title" style="margin-bottom:4px;font-size:20px"></h2>
+    <div class="flex items-center gap-3">
+      <span id="lesson-type-badge" class="badge badge-purple"></span>
+      <span id="lesson-duration" class="text-xs text-muted"></span>
+      <span id="lesson-xp" class="badge badge-gold"></span>
+    </div>
+    <!-- Lesson progress within module -->
+    <div style="margin-top:14px">
+      <div class="flex gap-2" id="lesson-dots"></div>
+    </div>
+  </div>
+
+  <!-- Lesson Content Area -->
+  <div id="lesson-content" style="padding:24px 20px"></div>
+
+  <!-- Lesson Footer Nav -->
+  <div style="padding:20px;border-top:1px solid var(--clr-border);background:var(--clr-bg-card);position:sticky;bottom:65px" id="lesson-footer">
+    <div class="flex gap-3">
+      <button id="lesson-prev-btn" class="btn btn-outline" onclick="navLesson(-1)" style="flex:0 0 auto" aria-label="Previous lesson">← Prev</button>
+      <button id="lesson-complete-btn" class="btn btn-saffron btn-full" onclick="completeCurrentLesson()" aria-label="Complete lesson">
+        ✅ Mark Complete
+      </button>
+      <button id="lesson-next-btn" class="btn btn-primary" onclick="navLesson(1)" style="flex:0 0 auto" aria-label="Next lesson">Next →</button>
+    </div>
+  </div>
+</section>
+
+<script>
+let _lessonState = { moduleIdx: 0, lessonIdx: 0, quizAnswered: {}, quizScore: 0 };
+
+function init_lesson(params) {
+  const { moduleIdx = 0, lessonIdx = 0 } = params || App.getParams() || {};
+  _lessonState = { moduleIdx, lessonIdx, quizAnswered: {}, quizScore: 0 };
+  loadLesson(moduleIdx, lessonIdx);
+}
+
+function loadLesson(mIdx, lIdx) {
+  const curriculum = window.CURRICULUM;
+  const module = curriculum[mIdx];
+  if (!module) return;
+  const lesson = module.lessons[lIdx];
+  if (!lesson) return;
+
+  _lessonState.moduleIdx = mIdx;
+  _lessonState.lessonIdx = lIdx;
+  _lessonState.quizAnswered = {};
+  _lessonState.quizScore = 0;
+
+  // Header
+  document.getElementById('lesson-breadcrumb').textContent = `Module ${mIdx+1}: ${module.title}`;
+  document.getElementById('lesson-title').textContent = lesson.title;
+
+  const typeLabel = { theory: '📖 Theory', practice: '🎵 Practice', assessment: '📝 Assessment' };
+  document.getElementById('lesson-type-badge').textContent = typeLabel[lesson.type] || lesson.type;
+  document.getElementById('lesson-duration').textContent = `⏱️ ${lesson.duration}`;
+  document.getElementById('lesson-xp').textContent = `+${lesson.xp} XP`;
+
+  // Lesson dots
+  const dots = document.getElementById('lesson-dots');
+  dots.innerHTML = '';
+  module.lessons.forEach((l, i) => {
+    const dot = document.createElement('div');
+    const isDone = SS.isLessonCompleted(mIdx, i);
+    const isCurrent = i === lIdx;
+    dot.style.cssText = `width:${isCurrent ? '20px' : '8px'};height:8px;border-radius:4px;transition:all 0.3s;cursor:pointer;background:${isDone ? 'var(--clr-green)' : isCurrent ? 'var(--clr-saffron)' : 'var(--clr-bg-elevated)'}`;
+    dot.setAttribute('title', l.title);
+    dot.setAttribute('aria-label', l.title);
+    dot.addEventListener('click', () => {
+      if (SS.isLessonUnlocked(mIdx, i)) loadLesson(mIdx, i);
+      else UI.toast('Complete previous lessons first!', 'info');
+    });
+    dots.appendChild(dot);
+  });
+
+  // Content
+  renderLessonContent(lesson, mIdx, lIdx);
+
+  // Nav buttons
+  const prevBtn = document.getElementById('lesson-prev-btn');
+  const nextBtn = document.getElementById('lesson-next-btn');
+  prevBtn.disabled = lIdx === 0 && mIdx === 0;
+  const isCompleted = SS.isLessonCompleted(mIdx, lIdx);
+  document.getElementById('lesson-complete-btn').innerHTML = isCompleted ? '✅ Completed!' : '✅ Mark Complete';
+  document.getElementById('lesson-complete-btn').disabled = isCompleted;
+}
+
+function renderLessonContent(lesson, mIdx, lIdx) {
+  const content = document.getElementById('lesson-content');
+  const c = lesson.content;
+  let html = '';
+
+  // Intro
+  if (c.intro) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px;border-left:3px solid var(--clr-purple)">
+      <p style="font-size:15px;line-height:1.8;color:var(--clr-text-secondary);margin:0">${c.intro}</p>
+    </div>`;
+  }
+
+  // Sections
+  if (c.sections) {
+    c.sections.forEach((section, i) => {
+      html += `<div class="card anim-fade-in-up delay-${(i+1)*100}" style="margin-bottom:16px">
+        <h4 style="margin-bottom:10px;color:var(--clr-saffron-lt)">${section.heading}</h4>
+        <p style="margin:0;line-height:1.8">${section.body}</p>
+      </div>`;
+    });
+  }
+
+  // Swara table (if swaras_table visual)
+  if (c.sections?.some(s => s.visual === 'swaras_table')) {
+    html += renderSwaraTable();
+  }
+
+  // Notation
+  if (c.notation) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px">
+      <div class="flex justify-between items-center" style="margin-bottom:12px">
+        <h4 style="color:var(--clr-purple-lt)">${c.notation.label}</h4>
+        <button class="btn btn-outline btn-sm" onclick="playNotation(${mIdx},${lIdx},'notation')" id="play-notation-btn">▶ Play</button>
+      </div>
+      <div id="notation-display"></div>
+    </div>`;
+  }
+
+  // Notation 2
+  if (c.notation2) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px">
+      <div class="flex justify-between items-center" style="margin-bottom:12px">
+        <h4 style="color:var(--clr-purple-lt)">${c.notation2.label}</h4>
+        <button class="btn btn-outline btn-sm" onclick="playNotation(${mIdx},${lIdx},'notation2')">▶ Play</button>
+      </div>
+      <div id="notation2-display"></div>
+    </div>`;
+  }
+
+  // Tala Pattern
+  if (c.talaPattern) {
+    html += renderTalaPattern(c.talaPattern);
+  }
+
+  // Practice Note
+  if (c.practiceNote) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px;border-left:3px solid var(--clr-saffron);background:rgba(255,107,0,0.06)">
+      <div class="flex gap-3 items-center">
+        <span style="font-size:24px">💡</span>
+        <p style="margin:0;font-size:13px;color:var(--clr-saffron-lt)">${c.practiceNote}</p>
+      </div>
+    </div>`;
+  }
+
+  // Pass mark notice
+  if (c.passMark) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px;border-left:3px solid var(--clr-gold);background:rgba(245,158,11,0.06)">
+      <p style="margin:0;font-size:13px"><span style="color:var(--clr-gold-lt);font-weight:700">📝 Pass mark: ${c.passMark}%</span> — Answer all questions to complete this assessment.</p>
+    </div>`;
+  }
+
+  // Quiz
+  if (c.quiz) {
+    html += `<div class="card anim-fade-in-up" style="margin-bottom:16px" id="quiz-section">
+      <h4 style="margin-bottom:16px">❓ Knowledge Check</h4>
+      <div id="quiz-questions"></div>
+      <div id="quiz-result" class="hidden" style="margin-top:16px"></div>
+    </div>`;
+  }
+
+  content.innerHTML = html;
+
+  // Post-render
+  // Render notation
+  if (c.notation) {
+    UI.renderNotation(document.getElementById('notation-display'), c.notation.swaras, c.notation.lyrics);
+  }
+  if (c.notation2) {
+    UI.renderNotation(document.getElementById('notation2-display'), c.notation2.swaras, c.notation2.lyrics);
+  }
+
+  // Render quiz
+  if (c.quiz) {
+    renderQuiz(c.quiz, mIdx, lIdx);
+  }
+
+  UI.initRipples();
+}
+
+function renderSwaraTable() {
+  const swaras = [
+    {no:1, name:'Sa',  full:'Shadja',     symbol:'S',  char:'ச'},
+    {no:2, name:'Ri',  full:'Rishabha',   symbol:'R',  char:'ரி'},
+    {no:3, name:'Ga',  full:'Gandhara',   symbol:'G',  char:'க'},
+    {no:4, name:'Ma',  full:'Madhyama',   symbol:'M',  char:'ம'},
+    {no:5, name:'Pa',  full:'Panchama',   symbol:'P',  char:'ப'},
+    {no:6, name:'Da',  full:'Dhaivata',   symbol:'D',  char:'த'},
+    {no:7, name:'Ni',  full:'Nishada',    symbol:'N',  char:'நி'},
+  ];
+  let table = `<div class="card anim-fade-in-up" style="margin-bottom:16px;overflow-x:auto">
+    <h4 style="margin-bottom:12px;color:var(--clr-saffron-lt)">🎵 The Seven Swaras</h4>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead>
+        <tr style="border-bottom:1px solid var(--clr-border)">
+          <th style="padding:8px;text-align:left;color:var(--clr-text-muted)">#</th>
+          <th style="padding:8px;text-align:left;color:var(--clr-text-muted)">Short</th>
+          <th style="padding:8px;text-align:left;color:var(--clr-text-muted)">Full Name</th>
+          <th style="padding:8px;text-align:left;color:var(--clr-text-muted)">Tamil</th>
+          <th style="padding:8px;text-align:left;color:var(--clr-text-muted)">Play</th>
+        </tr>
+      </thead>
+      <tbody>`;
+  swaras.forEach((s, i) => {
+    table += `<tr style="border-bottom:1px solid var(--clr-border);${i%2===0 ? 'background:rgba(255,255,255,0.02)' : ''}">
+      <td style="padding:10px 8px;font-weight:700;color:var(--clr-text-muted)">${s.no}</td>
+      <td style="padding:10px 8px"><span class="swara-syllable" style="font-size:14px;font-weight:800;color:var(--clr-saffron-lt)">${s.name}</span></td>
+      <td style="padding:10px 8px">${s.full}</td>
+      <td style="padding:10px 8px;font-family:var(--font-tamil)">${s.char}</td>
+      <td style="padding:10px 8px">
+        <button class="btn btn-outline btn-icon-sm" onclick="playRawSwara('${s.symbol}')" aria-label="Play ${s.name}">▶</button>
+      </td>
+    </tr>`;
+  });
+  table += `</tbody></table></div>`;
+  return table;
+}
+
+function renderTalaPattern(talaData) {
+  let html = `<div class="card anim-fade-in-up" style="margin-bottom:16px">
+    <div class="flex justify-between items-center" style="margin-bottom:16px">
+      <h4 style="color:var(--clr-teal)">${talaData.name}</h4>
+      <span class="badge badge-teal">${talaData.beats} beats</span>
+    </div>
+    <div class="tala-grid" style="padding:0">`;
+
+  talaData.pattern.forEach(beat => {
+    html += `<div class="beat-circle ${beat.type}" title="${beat.description}" role="img" aria-label="${beat.description}">
+      ${beat.label}
+    </div>`;
+  });
+
+  html += `</div>
+    <div class="flex gap-4 flex-wrap" style="margin-top:16px;font-size:12px;color:var(--clr-text-muted)">
+      <span>𝟏 = Sam (First beat / Clap)</span>
+      <span>ω = Wave (Khali)</span>
+    </div>
+    <button class="btn btn-teal btn-sm" onclick="App.navigate('tala-trainer')" style="margin-top:14px;background:rgba(6,182,212,0.15);border-color:var(--clr-teal);color:var(--clr-teal)">
+      🥁 Practice in Tala Trainer →
+    </button>
+  </div>`;
+  return html;
+}
+
+function renderQuiz(questions, mIdx, lIdx) {
+  const container = document.getElementById('quiz-questions');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+
+  questions.forEach((q, qIdx) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'margin-bottom:20px';
+    div.innerHTML = `
+      <p style="font-weight:600;margin-bottom:10px;font-size:14px">${qIdx+1}. ${q.q}</p>
+      <div class="flex flex-col gap-2" id="opts-${qIdx}"></div>
+      <div id="exp-${qIdx}" class="hidden" style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(124,58,237,0.1);font-size:12px;color:var(--clr-purple-lt)"></div>
+    `;
+    container.appendChild(div);
+
+    const optsDiv = div.querySelector(`#opts-${qIdx}`);
+    q.opts.forEach((opt, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = `<span class="option-letter">${letters[oIdx]}</span> ${opt}`;
+      btn.addEventListener('click', () => answerQuiz(qIdx, oIdx, q.ans, q.explanation, questions.length, mIdx, lIdx));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function answerQuiz(qIdx, chosen, correct, explanation, total, mIdx, lIdx) {
+  if (_lessonState.quizAnswered[qIdx] !== undefined) return; // Already answered
+
+  _lessonState.quizAnswered[qIdx] = chosen;
+  if (chosen === correct) _lessonState.quizScore++;
+
+  // Highlight answer
+  const optsDiv = document.getElementById(`opts-${qIdx}`);
+  if (optsDiv) {
+    Array.from(optsDiv.children).forEach((btn, i) => {
+      if (i === correct) btn.classList.add('correct');
+      else if (i === chosen && chosen !== correct) btn.classList.add('wrong');
+      btn.disabled = true;
+    });
+  }
+
+  // Show explanation
+  if (explanation) {
+    const expEl = document.getElementById(`exp-${qIdx}`);
+    if (expEl) {
+      expEl.textContent = '💡 ' + explanation;
+      expEl.classList.remove('hidden');
+    }
+  }
+
+  // If all answered, show result
+  if (Object.keys(_lessonState.quizAnswered).length === total) {
+    const pct = Math.round((_lessonState.quizScore / total) * 100);
+    showQuizResult(pct, mIdx, lIdx);
+  }
+}
+
+function showQuizResult(pct, mIdx, lIdx) {
+  const resultEl = document.getElementById('quiz-result');
+  if (!resultEl) return;
+  resultEl.classList.remove('hidden');
+
+  const curriculum = window.CURRICULUM;
+  const lesson = curriculum[mIdx]?.lessons[lIdx];
+  const passMark = lesson?.content?.passMark || 60;
+  const passed = pct >= passMark;
+
+  resultEl.innerHTML = `
+    <div style="text-align:center;padding:20px;border-radius:12px;background:${passed ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)'};border:1px solid ${passed ? 'var(--clr-green)' : 'var(--clr-red)'}">
+      <div style="font-size:48px;margin-bottom:8px">${passed ? '🎉' : '📚'}</div>
+      <h3 style="color:${passed ? 'var(--clr-green-lt)' : 'var(--clr-red-lt)'};">${passed ? 'Excellent!' : 'Keep Studying!'}</h3>
+      <p style="font-size:28px;font-weight:800;color:${passed ? 'var(--clr-green)' : 'var(--clr-red)'};margin:8px 0">${pct}%</p>
+      <p style="font-size:13px;color:var(--clr-text-secondary)">${_lessonState.quizScore}/${Object.keys(_lessonState.quizAnswered).length} correct</p>
+      ${passed ? `<button class="btn btn-saffron" onclick="completeCurrentLesson()" style="margin-top:16px">✅ Complete Lesson &amp; Earn XP</button>` : `<button class="btn btn-outline" onclick="retryQuiz(${mIdx},${lIdx})" style="margin-top:16px">🔄 Retry Quiz</button>`}
+    </div>
+  `;
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function retryQuiz(mIdx, lIdx) {
+  _lessonState.quizAnswered = {};
+  _lessonState.quizScore = 0;
+  const curriculum = window.CURRICULUM;
+  const lesson = curriculum[mIdx]?.lessons[lIdx];
+  if (lesson?.content?.quiz) renderQuiz(lesson.content.quiz, mIdx, lIdx);
+  document.getElementById('quiz-result')?.classList.add('hidden');
+}
+
+function playNotation(mIdx, lIdx, notationKey) {
+  const curriculum = window.CURRICULUM;
+  const lesson = curriculum[mIdx]?.lessons[lIdx];
+  const notation = lesson?.content?.[notationKey];
+  if (!notation) return;
+
+  const btn = document.getElementById('play-notation-btn');
+  if (btn) { btn.textContent = '⏹ Stop'; btn.onclick = () => { /* stop */ btn.textContent = '▶ Play'; btn.onclick = () => playNotation(mIdx, lIdx, notationKey); }; }
+
+  const shruti = SS.getSetting('shruti', 'C');
+  AudioEngine.playSwaraSequence(notation.swaras, shruti, 80);
+
+  // Highlight beats
+  notation.swaras.forEach((_, i) => {
+    const delay = (i * 60 / 80) * 1000;
+    setTimeout(() => {
+      UI.highlightNotationBeat(document.getElementById(`${notationKey}-display`), i);
+    }, delay);
+  });
+
+  const totalTime = (notation.swaras.length * 60 / 80) * 1000;
+  setTimeout(() => {
+    UI.highlightNotationBeat(document.getElementById(`${notationKey}-display`), -1);
+    if (btn) { btn.textContent = '▶ Play'; btn.onclick = () => playNotation(mIdx, lIdx, notationKey); }
+  }, totalTime + 200);
+}
+
+function playRawSwara(symbol) {
+  const shruti = SS.getSetting('shruti', 'C');
+  const keyMap = { S:'S', R:'R2', G:'G3', M:'M1', P:'P', D:'D2', N:'N3', 'Ṡ':'S' };
+  const key = keyMap[symbol] || symbol;
+  AudioEngine.playSwara(key, shruti);
+}
+
+function completeCurrentLesson() {
+  const { moduleIdx: mIdx, lessonIdx: lIdx, quizScore } = _lessonState;
+  const curriculum = window.CURRICULUM;
+  const lesson = curriculum[mIdx]?.lessons[lIdx];
+  if (!lesson) return;
+
+  SS.completeLesson(mIdx, lIdx, { quizScore, completedAt: Date.now() });
+  SS.updateStreak();
+  const result = SS.addXP(lesson.xp);
+  SS.addPracticeSession({ durationMin: parseInt(lesson.duration) || 15, module: mIdx, lesson: lIdx });
+
+  document.getElementById('lesson-complete-btn').innerHTML = '✅ Completed!';
+  document.getElementById('lesson-complete-btn').disabled = true;
+
+  // Award XP animation
+  UI.toast(`Lesson complete! +${lesson.xp} XP 🌟`, 'gold', '🎵');
+  if (result.levelUp) setTimeout(() => UI.showLevelUp(result.newLevel), 500);
+
+  App.checkAndShowAchievements();
+  App.updateHeader();
+
+  // Refresh lesson dots
+  loadLesson(mIdx, lIdx);
+}
+
+function navLesson(dir) {
+  const { moduleIdx: mIdx, lessonIdx: lIdx } = _lessonState;
+  const curriculum = window.CURRICULUM;
+  const module = curriculum[mIdx];
+  let newM = mIdx, newL = lIdx + dir;
+
+  if (newL < 0) {
+    if (mIdx > 0) { newM = mIdx - 1; newL = curriculum[newM].lessons.length - 1; }
+    else return;
+  } else if (module && newL >= module.lessons.length) {
+    if (mIdx + 1 < curriculum.length && SS.isLessonUnlocked(mIdx + 1, 0)) {
+      newM = mIdx + 1; newL = 0;
+    } else return;
+  }
+
+  if (SS.isLessonUnlocked(newM, newL)) {
+    loadLesson(newM, newL);
+    document.getElementById('lesson-content').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    UI.toast('Complete the current lesson first!', 'info');
+  }
+}
+</script>

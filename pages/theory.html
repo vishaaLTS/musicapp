@@ -1,0 +1,235 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Theory Reference Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="theory-page" style="padding:24px 20px 100px">
+
+  <div class="anim-fade-in-down" style="margin-bottom:24px">
+    <h2 style="margin-bottom:4px">📖 Theory Reference</h2>
+    <p class="text-secondary text-sm">Ragas, Talas, Glossary — your Carnatic encyclopedia</p>
+  </div>
+
+  <!-- Search -->
+  <div class="form-input-icon" style="margin-bottom:20px">
+    <span class="icon">🔍</span>
+    <input type="search" id="theory-search" class="form-input" placeholder="Search ragas, talas, terms..." aria-label="Search theory"/>
+  </div>
+
+  <!-- Section Tabs -->
+  <div class="tabs" style="margin-bottom:20px" role="tablist">
+    <button class="tab active" id="theory-tab-ragas" onclick="showTheoryTab('ragas')">Ragas</button>
+    <button class="tab" id="theory-tab-talas" onclick="showTheoryTab('talas')">Talas</button>
+    <button class="tab" id="theory-tab-glossary" onclick="showTheoryTab('glossary')">Glossary</button>
+    <button class="tab" id="theory-tab-melakarta" onclick="showTheoryTab('melakarta')">72 Melakartas</button>
+  </div>
+
+  <!-- Ragas Panel -->
+  <div id="theory-ragas" class="theory-panel">
+    <div id="ragas-list"></div>
+  </div>
+
+  <!-- Talas Panel -->
+  <div id="theory-talas" class="theory-panel hidden">
+    <div id="talas-list"></div>
+  </div>
+
+  <!-- Glossary Panel -->
+  <div id="theory-glossary" class="theory-panel hidden">
+    <div id="glossary-list"></div>
+  </div>
+
+  <!-- Melakarta Panel -->
+  <div id="theory-melakarta" class="theory-panel hidden">
+    <p class="text-sm text-secondary" style="margin-bottom:16px">The 72 Melakarta ragas are the parent scales of Carnatic music. Each defines a unique set of 7 notes.</p>
+    <div id="melakarta-list" class="grid-2" style="gap:8px"></div>
+  </div>
+
+</section>
+
+<style>
+.theory-panel { display: block; }
+.theory-panel.hidden { display: none; }
+</style>
+
+<script>
+const GLOSSARY = [
+  { term: 'Swara', tamil: 'சுரம்', def: 'A musical note in Carnatic music. There are 7 swaras: Sa, Ri, Ga, Ma, Pa, Da, Ni.' },
+  { term: 'Shruti', tamil: 'ஸ்ருதி', def: 'The fundamental pitch or tonic note. The base "Sa" chosen by the performer.' },
+  { term: 'Laya', tamil: 'லய', def: 'Rhythm, time, or tempo. The controlled passage of time in music.' },
+  { term: 'Tala', tamil: 'தாளம்', def: 'Rhythmic cycle. The structured time cycle governing a composition.' },
+  { term: 'Raga', tamil: 'ராகம்', def: 'Melodic framework with specific rules for ascending/descending notes and characteristic phrases.' },
+  { term: 'Gamaka', tamil: 'கமகம்', def: 'Ornamental technique applied to notes — oscillations, slides, grace notes that give Carnatic music its character.' },
+  { term: 'Alapana', tamil: 'ஆலாபனை', def: 'Free improvisation in a raga without tala, using vowel sounds.' },
+  { term: 'Pallavi', tamil: 'பல்லவி', def: 'The main refrain section of a composition, always returned to.' },
+  { term: 'Anupallavi', tamil: 'அனுபல்லவி', def: 'The second section of a composition, complementary to Pallavi.' },
+  { term: 'Charanam', tamil: 'சரணம்', def: 'The verse section of a composition. Contains the main content and musical elaboration.' },
+  { term: 'Varnam', tamil: 'வர்ணம்', def: 'The most comprehensive compositional form, covering all aspects of a raga systematically.' },
+  { term: 'Kriti', tamil: 'கீர்த்தனை', def: 'The highest form of Carnatic composition, with Pallavi, Anupallavi, and multiple Charanams.' },
+  { term: 'Geetham', tamil: 'கீதம்', def: 'Simple composition for beginners, with one melodic line and simple structure.' },
+  { term: 'Melakarta', tamil: 'மேலகர்த்தா', def: 'Parent raga. There are 72 Melakarta ragas forming the complete system of 7-note ragas.' },
+  { term: 'Janya', tamil: 'ஜன்ய', def: 'Derived raga. A raga derived from a Melakarta by omitting or altering notes.' },
+  { term: 'Arohana', tamil: 'ஆரோஹணம்', def: 'Ascending scale of a raga (going from lower Sa to upper Sa).' },
+  { term: 'Avarohana', tamil: 'அவரோஹணம்', def: 'Descending scale of a raga (coming down from upper Sa to lower Sa).' },
+  { term: 'Vadi', tamil: 'வாதி', def: 'The most important note in a raga, featured prominently in compositions.' },
+  { term: 'Samvadi', tamil: 'சம்வாதி', def: 'The second most important note in a raga, harmonious with the Vadi.' },
+  { term: 'Sangati', tamil: 'சங்கதி', def: 'Melodic variation of the same line, showing different ornamental possibilities.' },
+  { term: 'Niraval', tamil: 'நிரவல்', def: 'Improvisation on a single line of a kriti, keeping the words and tala.' },
+  { term: 'Swarakalpana', tamil: 'ஸ்வரகல்பனை', def: 'Improvising swara patterns within a tala cycle in a raga.' },
+  { term: 'Manodharma', tamil: 'மனோதர்ம', def: 'Creative improvisation — "music from the mind/heart".' },
+  { term: 'Konakkol', tamil: 'கொண்ணக்கோல்', def: 'Vocal percussion — reciting rhythmic syllables (Ta Ka Di Mi) representing drum strokes.' },
+  { term: 'Kampita', tamil: 'கம்பிதம்', def: 'Oscillation gamaka — rapid trembling around a note, the most common gamaka.' },
+  { term: 'Jaaru', tamil: 'ஜாரு', def: 'Slide gamaka — sliding from one note to another.' },
+  { term: 'Sam', tamil: 'ஸம்', def: 'The first beat of a tala cycle, marked by a clap. The strongest beat.' },
+  { term: 'Khali', tamil: 'காலி', def: 'The empty beat in tala, marked by a wave of the hand (no sound emphasis).' },
+  { term: 'Kala', tamil: 'காலம்', def: 'Speed/tempo. Vilamba (slow), Madhya (medium), Durita (fast).' },
+  { term: 'Sthayi', tamil: 'ஸ்தாயி', def: 'Octave register. Mandra (low), Madhya (middle), Tara (high).' },
+  { term: 'Saptaswara', tamil: 'சப்தஸ்வர', def: 'The seven fundamental notes: Sa, Ri, Ga, Ma, Pa, Da, Ni.' },
+];
+
+const MELAKARTA_SAMPLE = [
+  {n:1,  name:'Kanakangi'}, {n:8,  name:'Todi'}, {n:15, name:'Mayamalavagowla'},
+  {n:22, name:'Kharaharapriya'}, {n:28, name:'Harikambhoji'}, {n:29, name:'Shankarabharanam'},
+  {n:36, name:'Chalanata'}, {n:39, name:'Jhalavarali'}, {n:45, name:'Subhapantuvarali'},
+  {n:51, name:'Kamavardhini'}, {n:57, name:'Simhendramadhyama'}, {n:65, name:'Kalyani'},
+  {n:72, name:'Rasikapriya'},
+];
+
+function init_theory() {
+  renderRagas(window.RAGAS);
+  renderTalas();
+  renderGlossary(GLOSSARY);
+  renderMelakarta();
+
+  document.getElementById('theory-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    const activeTab = document.querySelector('.theory-panel:not(.hidden)');
+    if (activeTab.id === 'theory-ragas') renderRagas(window.RAGAS.filter(r => r.name.toLowerCase().includes(q)));
+    else if (activeTab.id === 'theory-glossary') renderGlossary(GLOSSARY.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)));
+  });
+}
+
+function showTheoryTab(tab) {
+  document.querySelectorAll('.theory-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`theory-${tab}`).classList.remove('hidden');
+  document.querySelectorAll('[id^="theory-tab-"]').forEach(btn => {
+    btn.classList.toggle('active', btn.id === `theory-tab-${tab}`);
+  });
+}
+
+function renderRagas(ragas) {
+  const container = document.getElementById('ragas-list');
+  container.innerHTML = '';
+
+  ragas.forEach((raga, i) => {
+    const div = document.createElement('div');
+    div.className = 'card card-hover anim-fade-in-up';
+    div.style.cssText = `margin-bottom:12px;animation-delay:${i*0.04}s;cursor:pointer`;
+    div.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--clr-purple),var(--clr-saffron));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:13px;color:white;flex-shrink:0">
+          ${raga.melakarta ? raga.melakarta : 'J'}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span style="font-weight:700;font-size:15px">${raga.name}</span>
+            ${raga.janya ? '<span class="badge badge-purple" style="font-size:9px">Janya</span>' : '<span class="badge badge-saffron" style="font-size:9px">Melakarta</span>'}
+            <span class="badge badge-teal" style="font-size:9px">${raga.notes} notes</span>
+          </div>
+          <div style="font-size:12px;color:var(--clr-text-muted);margin-top:2px">${raga.mood} · ${raga.time}</div>
+        </div>
+        <button class="btn btn-ghost btn-icon-sm" onclick="playRagaScale('${raga.name}', event)" aria-label="Play ${raga.name} scale">▶</button>
+      </div>
+      <div class="flex flex-col gap-1" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--clr-border)">
+        <div style="font-size:12px"><span style="color:var(--clr-green);font-weight:600">↑</span> ${raga.aroha}</div>
+        <div style="font-size:12px"><span style="color:var(--clr-red);font-weight:600">↓</span> ${raga.avaroha}</div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderTalas() {
+  const container = document.getElementById('talas-list');
+  container.innerHTML = '';
+
+  Object.entries(TalaEngine.getTalas()).forEach(([key, tala], i) => {
+    const div = document.createElement('div');
+    div.className = 'card anim-fade-in-up';
+    div.style.cssText = `margin-bottom:12px;animation-delay:${i*0.05}s`;
+    div.innerHTML = `
+      <div class="flex items-center justify-between" style="margin-bottom:12px">
+        <div>
+          <h4 style="margin-bottom:2px">${tala.name}</h4>
+          <p style="font-size:12px;margin:0">${tala.description}</p>
+        </div>
+        <span class="badge badge-teal">${tala.beats} beats</span>
+      </div>
+      <div class="tala-grid" style="padding:0;justify-content:flex-start">
+        ${tala.pattern.map(b => `<div class="beat-circle ${b.type}" style="width:42px;height:42px;font-size:13px" title="${b.description}">${b.label}</div>`).join('')}
+      </div>
+      <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="practiceTalaFromTheory('${key}')">
+        🥁 Practice This Tala
+      </button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderGlossary(terms) {
+  const container = document.getElementById('glossary-list');
+  container.innerHTML = '';
+
+  terms.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = `padding:16px;border-radius:12px;background:var(--clr-bg-card);border:1px solid var(--clr-border);margin-bottom:10px;animation:fadeInUp 0.4s ease ${i*0.03}s both`;
+    div.innerHTML = `
+      <div class="flex items-start justify-between" style="margin-bottom:6px">
+        <div>
+          <span style="font-weight:700;font-size:16px;color:var(--clr-saffron-lt)">${item.term}</span>
+          <span class="font-tamil" style="font-size:13px;color:var(--clr-text-muted);margin-left:10px">${item.tamil}</span>
+        </div>
+      </div>
+      <p style="font-size:13px;line-height:1.7;margin:0">${item.def}</p>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderMelakarta() {
+  const container = document.getElementById('melakarta-list');
+  container.innerHTML = '';
+
+  MELAKARTA_SAMPLE.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = `padding:12px;border-radius:10px;background:var(--clr-bg-card);border:1px solid var(--clr-border);display:flex;align-items:center;gap:10px;animation:fadeInUp 0.4s ease ${i*0.04}s both`;
+    div.innerHTML = `
+      <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--clr-purple),var(--clr-saffron));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:13px;color:white;flex-shrink:0">${m.n}</div>
+      <span style="font-size:13px;font-weight:600">${m.name}</span>
+    `;
+    container.appendChild(div);
+  });
+
+  // Note about full list
+  const note = document.createElement('div');
+  note.style.cssText = 'grid-column:1/-1;padding:12px;border-radius:10px;background:rgba(124,58,237,0.1);border:1px solid var(--clr-purple-dk);font-size:12px;color:var(--clr-text-muted);text-align:center';
+  note.textContent = '✨ Showing 13 key Melakartas. The full system has 72 parent ragas.';
+  container.appendChild(note);
+}
+
+function playRagaScale(ragaName, event) {
+  event.stopPropagation();
+  const shruti = SS.getSetting('shruti', 'C');
+  // Play Sa Ri Ga Ma Pa (first 5 notes)
+  AudioEngine.playSwaraSequence(['S','R2','G3','M1','P','D2','N3','S'], shruti, 90);
+  UI.toast(`Playing ${ragaName} scale 🎵`, 'info');
+}
+
+function practiceTalaFromTheory(talaKey) {
+  App.navigate('tala-trainer');
+  setTimeout(() => {
+    const tabs = document.querySelectorAll('#tala-tabs .tab');
+    const talaList = TalaEngine.getTalaList();
+    const idx = talaList.indexOf(talaKey);
+    if (idx >= 0 && tabs[idx]) tabs[idx].click();
+  }, 500);
+}
+</script>

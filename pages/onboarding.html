@@ -1,0 +1,239 @@
+<!-- ═══════════════════════════════════════════════════════════
+     SwaraSadhana — Onboarding Page
+     ═══════════════════════════════════════════════════════════ -->
+<section id="onboarding-page" style="min-height:100vh;padding:32px 24px 48px;max-width:560px;margin:0 auto">
+
+  <!-- Step Indicator -->
+  <div id="step-indicator" class="flex justify-center gap-2" style="margin-bottom:40px" aria-label="Onboarding progress">
+    <div class="step-dot active" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+  </div>
+
+  <!-- Step 1: Instrument -->
+  <div id="ob-step-1" class="anim-fade-in-up">
+    <div class="text-center" style="margin-bottom:32px">
+      <div style="font-size:56px;margin-bottom:16px;animation:float 3s ease-in-out infinite">🎼</div>
+      <h2 style="margin-bottom:8px">Choose Your Instrument</h2>
+      <p class="text-secondary">What will you be learning on?</p>
+    </div>
+
+    <div class="choice-grid">
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Voice" checked/>
+        <div class="choice-label">
+          <span class="choice-emoji">🎤</span>
+          <span>Voice</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Vocal singing</span>
+        </div>
+      </label>
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Veena"/>
+        <div class="choice-label">
+          <span class="choice-emoji">🪕</span>
+          <span>Veena</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Plucked string</span>
+        </div>
+      </label>
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Flute"/>
+        <div class="choice-label">
+          <span class="choice-emoji">🪈</span>
+          <span>Flute</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Venu / Bansuri</span>
+        </div>
+      </label>
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Violin"/>
+        <div class="choice-label">
+          <span class="choice-emoji">🎻</span>
+          <span>Violin</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Bowed string</span>
+        </div>
+      </label>
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Mridangam"/>
+        <div class="choice-label">
+          <span class="choice-emoji">🥁</span>
+          <span>Mridangam</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Percussion</span>
+        </div>
+      </label>
+      <label class="choice-item">
+        <input type="radio" name="instrument" value="Other"/>
+        <div class="choice-label">
+          <span class="choice-emoji">🎵</span>
+          <span>Other</span>
+          <span style="font-size:10px;color:var(--clr-text-muted);font-weight:400">Explore all</span>
+        </div>
+      </label>
+    </div>
+
+    <button class="btn btn-primary btn-full btn-lg" onclick="nextObStep(2)" style="margin-top:32px">
+      Continue →
+    </button>
+  </div>
+
+  <!-- Step 2: Experience Level -->
+  <div id="ob-step-2" class="hidden anim-fade-in-up">
+    <div class="text-center" style="margin-bottom:32px">
+      <div style="font-size:56px;margin-bottom:16px;animation:float 3s ease-in-out infinite">📊</div>
+      <h2 style="margin-bottom:8px">Your Experience Level</h2>
+      <p class="text-secondary">Where are you in your Carnatic journey?</p>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <label class="choice-item" style="width:100%">
+        <input type="radio" name="level" value="Beginner" checked/>
+        <div class="choice-label" style="flex-direction:row;justify-content:flex-start;text-align:left;gap:16px">
+          <span style="font-size:32px">🌱</span>
+          <div>
+            <div style="font-size:16px;font-weight:700">Complete Beginner</div>
+            <div style="font-size:12px;font-weight:400;color:var(--clr-text-muted)">Never studied Carnatic music formally</div>
+          </div>
+        </div>
+      </label>
+      <label class="choice-item" style="width:100%">
+        <input type="radio" name="level" value="Elementary"/>
+        <div class="choice-label" style="flex-direction:row;justify-content:flex-start;text-align:left;gap:16px">
+          <span style="font-size:32px">🌿</span>
+          <div>
+            <div style="font-size:16px;font-weight:700">Elementary</div>
+            <div style="font-size:12px;font-weight:400;color:var(--clr-text-muted)">Know the 7 swaras, some sarali varisai</div>
+          </div>
+        </div>
+      </label>
+      <label class="choice-item" style="width:100%">
+        <input type="radio" name="level" value="Intermediate"/>
+        <div class="choice-label" style="flex-direction:row;justify-content:flex-start;text-align:left;gap:16px">
+          <span style="font-size:32px">🌳</span>
+          <div>
+            <div style="font-size:16px;font-weight:700">Intermediate</div>
+            <div style="font-size:12px;font-weight:400;color:var(--clr-text-muted)">Completed geethams and alankarams</div>
+          </div>
+        </div>
+      </label>
+      <label class="choice-item" style="width:100%">
+        <input type="radio" name="level" value="Advanced"/>
+        <div class="choice-label" style="flex-direction:row;justify-content:flex-start;text-align:left;gap:16px">
+          <span style="font-size:32px">🏔️</span>
+          <div>
+            <div style="font-size:16px;font-weight:700">Advanced</div>
+            <div style="font-size:12px;font-weight:400;color:var(--clr-text-muted)">Studying kritis and manodharma</div>
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <div class="flex gap-3" style="margin-top:28px">
+      <button class="btn btn-outline" onclick="nextObStep(1)" style="flex:0 0 auto">← Back</button>
+      <button class="btn btn-primary btn-full" onclick="nextObStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Avatar & Complete -->
+  <div id="ob-step-3" class="hidden anim-fade-in-up">
+    <div class="text-center" style="margin-bottom:32px">
+      <div style="font-size:56px;margin-bottom:16px;animation:float 3s ease-in-out infinite">🎨</div>
+      <h2 style="margin-bottom:8px">Choose Your Avatar</h2>
+      <p class="text-secondary">Pick an emoji that represents you!</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px" id="avatar-grid">
+    </div>
+
+    <div class="card-glass text-center" style="padding:20px;margin-bottom:24px">
+      <div id="selected-avatar" style="font-size:48px;margin-bottom:8px">🎵</div>
+      <p class="text-sm text-muted">Your profile picture</p>
+    </div>
+
+    <button class="btn btn-saffron btn-full btn-xl" id="ob-complete-btn" onclick="completeOnboarding()">
+      🚀 Start My Journey!
+    </button>
+  </div>
+
+</section>
+
+<style>
+.step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--clr-bg-elevated);
+  border: 2px solid var(--clr-border);
+  transition: all 0.3s ease;
+}
+.step-dot.active {
+  background: var(--clr-saffron);
+  border-color: var(--clr-saffron-lt);
+  box-shadow: 0 0 10px var(--clr-saffron-glow);
+  width: 24px;
+  border-radius: 5px;
+}
+.step-dot.done {
+  background: var(--clr-green);
+  border-color: var(--clr-green-lt);
+}
+</style>
+
+<script>
+const AVATARS = ['🎵','🎶','🎸','🎺','🎻','🥁','🪘','🪕','🪈','🎤','🌟','🌸','🦚','🦜','🌺','🔱','☀️','🌙','⭐','🦋','🎯','🏆','👑','🌈'];
+let selectedAvatar = '🎵';
+
+function init_onboarding() {
+  // Render avatars
+  const grid = document.getElementById('avatar-grid');
+  AVATARS.forEach(emoji => {
+    const btn = document.createElement('button');
+    btn.textContent = emoji;
+    btn.type = 'button';
+    btn.style.cssText = 'font-size:28px;padding:10px;border-radius:12px;border:2px solid var(--clr-border);background:var(--clr-bg-surface);cursor:pointer;transition:all 0.2s;line-height:1';
+    btn.onclick = () => {
+      selectedAvatar = emoji;
+      document.getElementById('selected-avatar').textContent = emoji;
+      grid.querySelectorAll('button').forEach(b => b.style.borderColor = 'var(--clr-border)');
+      btn.style.borderColor = 'var(--clr-saffron)';
+      btn.style.background = 'rgba(255,107,0,0.1)';
+      btn.style.transform = 'scale(1.15)';
+    };
+    grid.appendChild(btn);
+  });
+  grid.querySelectorAll('button')[0].click();
+}
+
+function nextObStep(step) {
+  document.querySelectorAll('[id^="ob-step-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`ob-step-${step}`).classList.remove('hidden');
+
+  // Update indicators
+  document.querySelectorAll('.step-dot').forEach((dot, i) => {
+    dot.classList.remove('active','done');
+    if (i + 1 === step) dot.classList.add('active');
+    else if (i + 1 < step) dot.classList.add('done');
+  });
+}
+
+function completeOnboarding() {
+  const instrument = document.querySelector('input[name="instrument"]:checked')?.value || 'Voice';
+  const level = document.querySelector('input[name="level"]:checked')?.value || 'Beginner';
+
+  // Set starting module based on level
+  let startModule = 0;
+  if (level === 'Intermediate') startModule = 2;
+  else if (level === 'Advanced') startModule = 4;
+
+  SS.updateUser({ instrument, level, avatar: selectedAvatar, currentModule: startModule });
+  AudioEngine.setInstrument(instrument);
+
+  // Award first XP
+  SS.addXP(20);
+  SS.updateStreak();
+
+  UI.toast('Profile saved! 🎉', 'success');
+
+  const btn = document.getElementById('ob-complete-btn');
+  btn.textContent = '✨ Loading...';
+  btn.disabled = true;
+
+  setTimeout(() => App.navigate('dashboard'), 600);
+}
+</script>
