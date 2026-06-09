@@ -152,25 +152,16 @@ function renderPracticeTasks(user) {
     `;
 
     if (!completed) {
+      div.style.cursor = 'pointer';
       div.addEventListener('click', () => {
-        SS.completeDailyTask(i);
-        const result = SS.addXP(task.xp);
-        SS.addPracticeSession({ durationMin: 5, type: 'daily' });
-        SS.updateStreak();
-        UI.toast(`+${task.xp} XP! 🎉`, 'gold');
-        if (result.levelUp) setTimeout(() => UI.showLevelUp(result.newLevel), 500);
-        App.checkAndShowAchievements();
-        App.updateHeader();
-
-        // Navigate
         if (task.action) {
-          setTimeout(() => {
-            if (task.action === 'modules') App.navigate('lesson', { moduleIdx: task.moduleIdx || 0, lessonIdx: 0 });
-            else App.navigate(task.action);
-          }, 800);
+          if (task.action === 'modules') {
+            const user = SS.getUser();
+            App.navigate('lesson', { moduleIdx: user?.currentModule || 0, lessonIdx: user?.currentLesson || 0 });
+          } else {
+            App.navigate(task.action);
+          }
         }
-
-        renderPracticeTasks(SS.getUser());
       });
     }
     list.appendChild(div);

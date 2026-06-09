@@ -4,7 +4,7 @@
   "description": "Your Complete Carnatic Music Learning Journey",
   "main": "index.html",
   "scripts": {
-    "dev": "npx http-server -p 3030 --cors -o"
+    "dev": "npx http-server -p 3030 -c-1 --cors -o"
   },
   "dependencies": {
     "http-server": "^14.1.1"

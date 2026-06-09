@@ -319,6 +319,13 @@ function saveSession() {
   SS.addPitchSession({ accuracy, duration, shruti, samples: _pitchStats.total });
   SS.addPracticeSession({ durationMin: Math.round(duration / 60), type: 'pitch' });
   SS.updateStreak();
+
+  const taskResult = SS.completeDailyTaskByType('pitch');
+  if (taskResult && taskResult.completed) {
+    UI.toast(`Daily Task Done: ${taskResult.title}! +${taskResult.xp} XP 🎉`, 'gold', '✅');
+    if (taskResult.levelUp) setTimeout(() => UI.showLevelUp(taskResult.newLevel), 1500);
+  }
+
   App.checkAndShowAchievements();
   App.updateHeader();
 

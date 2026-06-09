@@ -201,25 +201,21 @@ function renderDailyTasks(user) {
     `;
     if (!completed) {
       el.style.cursor = 'pointer';
-      el.addEventListener('click', () => completeTask(i, task));
+      el.addEventListener('click', () => clickDailyTask(task));
     }
     list.appendChild(el);
   });
 }
 
-function completeTask(idx, task) {
-  SS.completeDailyTask(idx);
-  const result = SS.addXP(task.xp);
-  UI.toast(`Task done! +${task.xp} XP 🎉`, 'gold', '✅');
-  if (result.levelUp) setTimeout(() => UI.showLevelUp(result.newLevel), 500);
-  App.checkAndShowAchievements();
-  App.updateHeader();
-
-  // Navigate to relevant section
-  if (task.action) setTimeout(() => App.navigate(task.action), 1000);
-
-  const user = SS.getUser();
-  renderDailyTasks(user);
+function clickDailyTask(task) {
+  if (task.action) {
+    if (task.action === 'modules') {
+      const user = SS.getUser();
+      App.navigate('lesson', { moduleIdx: user?.currentModule || 0, lessonIdx: user?.currentLesson || 0 });
+    } else {
+      App.navigate(task.action);
+    }
+  }
 }
 
 function renderContinueCard(user) {

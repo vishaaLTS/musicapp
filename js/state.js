@@ -261,6 +261,27 @@ const SS = (() => {
       save(_state);
     },
 
+    completeDailyTaskByType(type) {
+      _state = load();
+      if (!_state.currentUser) return { completed: false };
+      const user = _state.users[_state.currentUser];
+      const today = new Date().toDateString();
+      if (user.dailyTaskDate !== today) {
+        user.dailyTaskDate = today;
+        user.dailyTasksDone = [];
+      }
+      const tasks = generateDailyTasks(user);
+      const taskIdx = tasks.findIndex(t => t.type === type);
+      if (taskIdx !== -1 && !user.dailyTasksDone.includes(taskIdx)) {
+        user.dailyTasksDone.push(taskIdx);
+        save(_state);
+        const xpResult = api.addXP(task.xp);
+        return { completed: true, xp: task.xp, levelUp: xpResult.levelUp, newLevel: xpResult.newLevel, title: task.title };
+      }
+      save(_state);
+      return { completed: false };
+    },
+
     // --- Achievements ---
     unlockAchievement(id) {
       _state = load();

@@ -47,7 +47,7 @@
     let html = pageCache[pageName];
     if (!html) {
       try {
-        const res = await fetch(pageDef.file);
+        const res = await fetch(`${pageDef.file}?_t=${Date.now()}`);
         html = await res.text();
         pageCache[pageName] = html;
       } catch (e) {

@@ -91,8 +91,19 @@ function loadLesson(mIdx, lIdx) {
   const nextBtn = document.getElementById('lesson-next-btn');
   prevBtn.disabled = lIdx === 0 && mIdx === 0;
   const isCompleted = SS.isLessonCompleted(mIdx, lIdx);
-  document.getElementById('lesson-complete-btn').innerHTML = isCompleted ? '✅ Completed!' : '✅ Mark Complete';
-  document.getElementById('lesson-complete-btn').disabled = isCompleted;
+  const completeBtn = document.getElementById('lesson-complete-btn');
+  if (isCompleted) {
+    completeBtn.innerHTML = '✅ Completed!';
+    completeBtn.disabled = true;
+    completeBtn.style.display = 'block';
+  } else if (lesson.content.quiz) {
+    // Hide the complete button if there is a quiz, forcing the user to pass the quiz
+    completeBtn.style.display = 'none';
+  } else {
+    completeBtn.innerHTML = '✅ Mark Complete';
+    completeBtn.disabled = false;
+    completeBtn.style.display = 'block';
+  }
 }
 
 function renderLessonContent(lesson, mIdx, lIdx) {
@@ -391,6 +402,13 @@ function completeCurrentLesson() {
   SS.updateStreak();
   const result = SS.addXP(lesson.xp);
   SS.addPracticeSession({ durationMin: parseInt(lesson.duration) || 15, module: mIdx, lesson: lIdx });
+
+  // Complete the daily task for lesson if not already done
+  const taskResult = SS.completeDailyTaskByType('lesson');
+  if (taskResult && taskResult.completed) {
+    UI.toast(`Daily Task Done: ${taskResult.title}! +${taskResult.xp} XP 🎉`, 'gold', '✅');
+    if (taskResult.levelUp) setTimeout(() => UI.showLevelUp(taskResult.newLevel), 1500);
+  }
 
   document.getElementById('lesson-complete-btn').innerHTML = '✅ Completed!';
   document.getElementById('lesson-complete-btn').disabled = true;
