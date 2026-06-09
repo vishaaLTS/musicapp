@@ -60,6 +60,16 @@
     const container = document.getElementById('page-container');
     container.innerHTML = html;
 
+    // Find and execute script tags manually since innerHTML does not execute them
+    const scripts = container.querySelectorAll('script');
+    scripts.forEach(oldScript => {
+      const newScript = document.createElement('script');
+      Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+      newScript.textContent = oldScript.textContent;
+      document.body.appendChild(newScript);
+      newScript.parentNode.removeChild(newScript);
+    });
+
     // Show/hide nav and header
     const nav = document.getElementById('app-nav');
     const header = document.getElementById('app-header');
